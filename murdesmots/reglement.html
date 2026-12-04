@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Règlement du concours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair, rassurant, sans jargon
+   IDEA: le règlement imprimé au dos du ticket du pont aux cadenas
+   PICTURE: bandeau framboise avec le résumé en 4 chiffres
+   COLOUR and TYPE: framboise, blanc, encre ; DM Serif Display + Outfit
+   LAYOUT: résumé, sommaire, articles numérotés en une colonne */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170910);--ink:light-dark(#2a0d17,#fbe9ee);--soft:light-dark(#6d4a55,#c9a5b1);--deep:#8f1234;--line:light-dark(#f1cdd6,#3d1a25);--blush:light-dark(#ffe4ea,#2c1019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:24px;margin:36px 0 8px;scroll-margin-top:16px}
+a{color:inherit}
+.back{display:inline-block;margin-bottom:20px;opacity:.85}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.sum div{background:rgba(255,255,255,.1);border-radius:14px;padding:14px;font-size:14px}
+.sum b{display:block;font:400 26px/1.1 "DM Serif Display",serif;white-space:nowrap}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px;text-decoration:none}
+ul,ol{padding-left:22px}li{margin:4px 0}
+.fill{background:#fff3b0;color:#4a3b00;border-radius:4px;padding:0 4px}
+.note{font-size:14px;color:var(--soft)}
+.box{background:var(--blush);border-radius:16px;padding:16px 20px;margin-top:12px}
+footer{background:var(--deep);color:#fff;font-size:14px}
+@media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <a class="back" href="index.html">← Retour au mur</a>
+ <h1>Règlement du concours « Le Mur des Mots d'amour 2027 »</h1>
+ <div class="sum">
+  <div><b>Gratuit</b>le vote, pour tous</div>
+  <div><b>10 semaines</b>du 7 déc. au 14 fév.</div>
+  <div><b>3 mots</b>sur le podium chaque semaine</div>
+  <div><b>100 à 130</b>mots dans le livre</div>
+ </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <p class="note">Version du <span class="fill">jour de mise en ligne</span>. Les passages surlignés sont à compléter avant le lancement.</p>
+ <ul class="toc">
+  <li><a href="#a1">Organisateur</a></li><li><a href="#a2">Dates</a></li><li><a href="#a3">Participants</a></li><li><a href="#a4">Participer</a></li>
+  <li><a href="#a5">Vote</a></li><li><a href="#a6">Classements et livre</a></li><li><a href="#a7">Prix</a></li><li><a href="#a8">Gagnants</a></li>
+  <li><a href="#a9">Droits</a></li><li><a href="#a10">Modération</a></li><li><a href="#a11">Fraude</a></li><li><a href="#a12">Données</a></li><li><a href="#a13">Divers</a></li>
+ </ul>
+
+ <h2 id="a1">1. Organisateur</h2>
+ <p>Le concours est organisé par <span class="fill">nom et prénom</span>, entreprise en personne physique, exerçant sous la marque Alex Harper, numéro d'entreprise <span class="fill">BCE 0xxx.xxx.xxx</span>, <span class="fill">adresse</span>, Belgique (ci-après « l'organisateur »). Contact : <span class="fill">email de contact</span>.</p>
+
+ <h2 id="a2">2. Dates</h2>
+ <p>Le concours se déroule du lundi 7 décembre 2026 à 00 h 00 au dimanche 14 février 2027 à 23 h 59 (heure de Bruxelles), en 10 semaines. Chaque semaine va du lundi 00 h 00 au dimanche 23 h 59.</p>
+
+ <h2 id="a3">3. Qui peut participer</h2>
+ <ul>
+  <li>Publier un mot (achat d'une place) : toute personne majeure, ou mineure à partir de 16 ans avec l'accord d'un parent.</li>
+  <li>Voter : toute personne d'au moins 16 ans disposant d'une adresse email valide.</li>
+  <li>Ne peuvent pas gagner : l'organisateur et les membres de son foyer.</li>
+ </ul>
+
+ <h2 id="a4">4. Comment participer</h2>
+ <ul>
+  <li>Le participant publie un mot sur le mur en achetant une place (prix affiché sur le site avant le paiement).</li>
+  <li>Pour concourir, il coche la case de participation au concours et d'autorisation de publication dans le livre. Sans cette case, le mot est publié sur le mur mais ne participe pas.</li>
+  <li>Le mot est publié après relecture (article 10). Il concourt à partir de sa publication.</li>
+  <li>Acheter une place n'est pas nécessaire pour voter : le vote est gratuit et ouvert à tous.</li>
+ </ul>
+
+ <h2 id="a5">5. Le vote</h2>
+ <ul>
+  <li>Pour voter, le votant confirme une fois son adresse email au moyen d'un lien reçu par email.</li>
+  <li>Un votant peut soutenir chaque mot une fois par semaine. Il peut soutenir autant de mots qu'il le souhaite, dans la limite de 20 votes par période de 24 heures.</li>
+  <li>Un vote ne peut pas être retiré. Les votes ferment le 14 février 2027 à 23 h 59.</li>
+ </ul>
+
+ <h2 id="a6">6. Les classements et le livre</h2>
+ <p>Le livre tiré du concours (ci-après « le livre ») réunit les mots qualifiés de deux façons. Son titre définitif sera choisi par l'organisateur parmi des propositions soumises au vote du public au cours du concours ; le résultat de ce vote est indicatif.</p>
+ <p><b>Le podium de la semaine.</b> Chaque semaine, les 3 mots les plus votés pendant la semaine, à condition d'avoir reçu au moins 3 votes cette semaine-là, sont qualifiés pour le livre. S'il y a moins de 3 mots à 3 votes, l'organisateur complète le podium par des « coups de cœur », choisis sur des critères de qualité d'écriture, d'émotion et d'originalité. Le premier du vote est le « Mot de la semaine ». Un mot qualifié par un podium ne concourt plus aux podiums des semaines suivantes. Le site affiche aussi, à titre indicatif, les 10 mots les plus votés de la semaine.</p>
+ <p><b>Le classement général.</b> Il additionne tous les votes reçus par un mot pendant tout le concours, y compris par les mots déjà qualifiés par un podium. Il est arrêté le 14 février 2027 à 23 h 59. Les 100 premiers sont qualifiés pour le livre.</p>
+ <p>Un mot qualifié des deux façons n'est publié qu'une fois. Le livre compte donc entre 100 et 130 mots, ou moins si le nombre de participants est insuffisant.</p>
+ <p><b>Égalités.</b> À nombre de votes égal, le mot qui a atteint ce nombre en premier est classé devant. Si l'égalité persiste, le mot publié le plus tôt est classé devant.</p>
+ <p>Les podiums de la semaine sont publiés sur le site le lundi suivant, le classement général final le 15 février 2027. Les classements affichés en cours de semaine sont provisoires.</p>
+
+ <h2 id="a7">7. Les prix</h2>
+ <ul>
+  <li><b>Tous les mots qualifiés</b> (podiums de la semaine et top 100 général) sont publiés dans le livre (version imprimée et numérique), signés du pseudo choisi par l'auteur. Chaque auteur publié reçoit le livre en PDF.</li>
+  <li><b>Le Mot de la semaine</b> (10 au total) bénéficie en plus d'une page d'honneur dans le livre, d'une présentation dans la vidéo de la semaine publiée par l'organisateur, et d'une place offerte sur le mur, à utiliser avant la fermeture du mur.</li>
+  <li><b>Les 3 premiers du classement général</b> reçoivent un exemplaire imprimé du livre, livré gratuitement à l'adresse de leur choix en <span class="fill">Belgique, France, Luxembourg, Suisse</span>.</li>
+ </ul>
+ <p>Les prix ne peuvent être ni échangés, ni remplacés par leur valeur en argent. Le livre est envoyé dans un délai indicatif de <span class="fill">3 mois</span> après la fin du concours.</p>
+
+ <h2 id="a8">8. Information des gagnants</h2>
+ <p>Les gagnants sont prévenus par email à l'adresse donnée lors de l'achat. Sans réponse dans les 30 jours (adresse de livraison pour le livre imprimé, confirmation du pseudo), le prix est perdu, mais le mot reste publié dans le livre.</p>
+
+ <h2 id="a9">9. Droits sur les textes</h2>
+ <ul>
+  <li>Le participant garantit être l'auteur de son mot. Les citations, paroles de chansons, extraits de livres et textes d'autrui sont interdits.</li>
+  <li>En cochant la case de participation, il autorise l'organisateur, gratuitement et pour la durée légale des droits d'auteur, à reproduire et publier son mot dans le livre (toutes éditions, papier et numérique, y compris sur Amazon KDP), sur le site et dans la promotion du concours et du livre (réseaux sociaux, vidéos), signé de son pseudo.</li>
+  <li><b>Diffusion sur les réseaux (facultative).</b> Si le participant coche la case prévue, il autorise l'organisateur à diffuser son mot une fois dans une vidéo publiée sur ses comptes YouTube, TikTok et Instagram, signé de son pseudo, avec un appel à voter. L'organisateur s'engage à diffuser chaque mot accepté au moins une fois pendant le concours, dans la mesure du possible, au sein de vidéos réunissant plusieurs mots. La vidéo peut rester en ligne après le concours. Sur demande, l'organisateur retire ou masque la vidéo, ou la republie sans ce mot, dans un délai raisonnable.</li>
+  <li>Cette autorisation n'est pas exclusive : l'auteur reste libre d'utiliser son texte ailleurs.</li>
+  <li>Aucune rémunération ni droit d'auteur n'est dû sur les ventes du livre.</li>
+  <li>Un mot peut être retiré du site à tout moment sur demande. Une fois le livre imprimé, il ne peut plus en être retiré, mais il sera retiré des éditions suivantes sur demande.</li>
+ </ul>
+
+ <h2 id="a10">10. Modération</h2>
+ <p>Chaque mot est relu avant publication. Sont refusés notamment : insultes, propos haineux ou violents, contenus sexuels, publicité, liens, données personnelles (nom de famille, adresse, téléphone), accusations visant une personne, textes d'autrui. Un mot refusé est remboursé intégralement. L'organisateur peut retirer à tout moment un mot qui ne respecte pas ces règles.</p>
+
+ <h2 id="a11">11. Triche et fraude</h2>
+ <p>Sont interdits : faux comptes ou adresses email jetables, votes automatisés, achat ou échange de votes, toute manœuvre visant à fausser les classements. En cas de soupçon, l'organisateur peut annuler les votes concernés, exclure le mot ou le participant du concours, et retirer un prix déjà attribué. Ses décisions sont motivées sur simple demande.</p>
+
+ <h2 id="a12">12. Données personnelles</h2>
+ <ul>
+  <li>L'organisateur est responsable du traitement. Les données collectées (email, pseudo, mot, votes, adresse de livraison des gagnants) servent uniquement à gérer le mur, les votes, le concours et l'envoi des prix.</li>
+  <li>Les emails ne sont jamais affichés, vendus ni utilisés pour de la publicité sans accord séparé.</li>
+  <li>Prestataires : Stripe (paiement), Supabase (votes), <span class="fill">Web3Forms</span> (réception des mots), <span class="fill">Brevo ou Resend</span> (emails de vote), GitHub (hébergement).</li>
+  <li>Durée de conservation : emails des votants supprimés au plus tard 6 mois après la fin du concours ; données de commande conservées le temps exigé par la loi comptable ; adresses de livraison supprimées après l'envoi.</li>
+  <li>Chacun peut demander l'accès, la correction ou la suppression de ses données à <span class="fill">email de contact</span>, et peut introduire une plainte auprès de l'Autorité de protection des données (autoriteprotectiondonnees.be).</li>
+ </ul>
+
+ <h2 id="a13">13. Dispositions diverses</h2>
+ <ul>
+  <li>Le concours repose sur le vote du public et le choix d'un jury, jamais sur le hasard. Aucun tirage au sort n'a lieu.</li>
+  <li>L'organisateur peut modifier, prolonger, suspendre ou annuler le concours en cas de force majeure, de panne technique ou de fraude importante. Les participants en sont informés sur le site.</li>
+  <li>L'organisateur n'est pas responsable des problèmes de connexion, d'emails non reçus (indésirables) ou d'une adresse mal saisie.</li>
+  <li>Participer implique d'accepter ce règlement. Il est soumis au droit belge.</li>
+ </ul>
+ <div class="box">Une question sur le concours ? Écrivez à <span class="fill">email de contact</span>.</div>
+</div></main>
+
+<footer class="band"><div class="wrap">Le Mur des Mots d'amour · édition 2027 · <a href="index.html">Retour au mur</a></div></footer>
+</body>
+</html>

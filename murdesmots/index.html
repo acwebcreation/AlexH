@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Mur des Mots d'amour</title>
+<meta name="description" content="Le mur ferme le 14 février à minuit. Laissez un mot d'amour, faites voter vos proches : les plus beaux mots entrent dans un livre.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, un peu joueur, jamais mièvre
+   IDEA: le pont aux cadenas d'amour — chaque place est un cadenas accroché au mur
+   PICTURE: la grille des cadenas (2 000 au départ, elle s'agrandit), et le podium de la semaine
+   COLOUR and TYPE: framboise profond dominant, rose poudré en soutien, corail vif ; DM Serif Display + Outfit
+   LAYOUT: bandeau framboise, top 10 de la semaine, le mur, l'écriture avec aperçu live */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170910);--ink:light-dark(#2a0d17,#fbe9ee);--soft:light-dark(#6d4a55,#c9a5b1);--deep:#8f1234;--blush:light-dark(#ffe4ea,#2c1019);--acc:#ff4d6d;--line:light-dark(#f1cdd6,#3d1a25);--card:light-dark(#fff,#21101a);--gold:light-dark(#a8741a,#e7b75c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero h1 em{font-style:italic;color:#ffb3c1}
+.lead{font-size:18px;max-width:34em;opacity:.92;margin:16px 0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:700 16px Outfit,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.cell:focus-visible,.heart:focus-visible,.chip:focus-visible{outline:3px solid #ffb3c1;outline-offset:2px}
+.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+.stats{background:rgba(255,255,255,.08);border-radius:20px;padding:24px;display:grid;gap:18px}
+.big{font:400 clamp(40px,7vw,72px)/1 "DM Serif Display",serif}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.row{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tier{border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;text-align:center;font-size:14px;opacity:.6}
+.tier b{display:block;font-size:22px;white-space:nowrap}.tier.on{opacity:1;background:rgba(255,255,255,.12);border-color:#ffb3c1}.tier.done{text-decoration:line-through}
+.cd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sec h2{font-size:clamp(32px,4vw,44px);margin-bottom:8px}.sub{color:var(--soft);margin:0 0 24px;max-width:44em}
+/* top 10 */
+.topsec{background:var(--blush)}
+.tophead{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Outfit,sans-serif;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.pcard.r1{border:2px solid var(--gold)}
+.rk{font:400 40px/1 "DM Serif Display",serif;color:var(--gold)}
+.pcard q{font:400 21px/1.3 "DM Serif Display",serif;quotes:"« " " »"}
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.li .n{font:400 24px "DM Serif Display",serif;color:var(--soft);text-align:center}
+.li q{quotes:"« " " »";display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small,.tag{font-size:13px;color:var(--soft)}
+.tag.coeur{color:var(--acc);font-weight:500}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--soft);text-align:center;background:var(--card)}
+.prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.prize{border-top:2px solid var(--acc);padding-top:10px;font-size:15px}.prize b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:22px}
+.heart{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Outfit,sans-serif;cursor:pointer;white-space:nowrap}
+.heart svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2}
+.heart.on{background:var(--acc);border-color:var(--acc);color:#fff}.heart.on svg{fill:#fff;stroke:#fff}
+/* mur */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px;padding:16px;background:var(--blush);border-radius:20px}
+.cell{aspect-ratio:1;border-radius:4px 4px 3px 3px;background:var(--bg);border:1px solid var(--line);padding:0;cursor:default}
+.cell.full{background:var(--acc);border-color:var(--deep);cursor:pointer;position:relative}
+.cell.full::before{content:"";position:absolute;left:22%;right:22%;top:-35%;height:45%;border:2px solid var(--deep);border-bottom:0;border-radius:99px 99px 0 0}
+.cell.win{background:var(--gold);border-color:#6b4a0e}.cell.win::before{border-color:#6b4a0e}
+.cell.full:hover{transform:scale(1.5);z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .f::before{background:var(--acc);border-color:var(--deep)}.legend .w::before{background:var(--gold)}.legend .x::before{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:32px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.mcard q,.post q{font:400 21px/1.3 "DM Serif Display",serif;quotes:"« " " »"}
+.mcard .open{all:unset;cursor:pointer;display:grid;gap:10px}
+.meta{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.ex{font-size:12px;background:var(--blush);border-radius:99px;padding:2px 8px}
+/* écrire */
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+form{display:grid;gap:16px}
+label{font-weight:500;display:grid;gap:6px}
+input,textarea{font:16px Outfit,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.count{font-size:13px;color:var(--soft);text-align:right}.count.over{color:var(--acc);font-weight:700}
+.check{display:flex;gap:10px;font-weight:400;font-size:14px;align-items:flex-start}.check input{width:20px;height:20px;flex:none;margin-top:2px}
+.post{background:var(--deep);color:#fff;border-radius:22px;padding:32px 28px;display:grid;gap:14px;position:sticky;top:20px;min-height:300px}
+.post .n{font-size:14px;opacity:.8}.post q{font-size:28px}.post .who{opacity:.85}
+.note{font-size:14px;color:var(--soft)}
+.msg{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{border-top:2px solid var(--acc);padding-top:12px}.step h3{font-size:22px;margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:500;min-height:28px}
+footer{background:var(--deep);color:#fff;font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.modal{position:fixed;inset:0;background:rgba(20,4,10,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:24px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:28px;display:grid;gap:16px}
+.box q{font:400 28px/1.25 "DM Serif Display",serif;quotes:"« " " »"}
+.box h3{font-size:28px}
+.qr{display:flex;justify-content:center;background:#fff;padding:12px;border-radius:14px;width:max-content;margin:0 auto}.qr img,.qr canvas{width:160px!important;height:160px!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{flex:1 1 140px}
+.x{justify-self:end;background:none;border:0;font-size:28px;color:var(--soft);cursor:pointer;width:44px;height:44px;margin:-12px -12px -16px 0}
+.banner{background:#1f7a4d;color:#fff;text-align:center;padding:14px 16px;display:none}
+.mybar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--deep);color:#fff;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;box-shadow:0 -8px 24px rgba(40,0,15,.25)}
+.mybar[hidden]{display:none}.mybar .t{flex:1;font-size:15px;line-height:1.35}.mybar b{font-weight:700}.mybar .btn{min-height:44px;padding:0 18px;font-size:15px;flex:none}
+body.hasbar{padding-bottom:84px}
+.stand{background:var(--blush);border-radius:16px;padding:14px 16px;display:grid;gap:6px;font-size:15px}.stand b{font-size:17px}
+.find{display:flex;gap:8px;margin:16px 0 4px;max-width:520px}.find input{flex:1}
+.found{display:grid;gap:8px;margin-bottom:12px;max-width:760px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:20;display:none;max-width:90vw}
+@media(max-width:860px){.hero .wrap,.wgrid{grid-template-columns:minmax(0,1fr)}.post{position:static}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.podium,.prizes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.wall{grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:2px;padding:10px}.tier b{font-size:18px}.li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.cell.full:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="banner" id="merci">Merci ! Votre mot est bien reçu. Il sera publié après relecture (sous 24 h) et vous recevrez son lien et son QR code par email.</div>
+
+<header class="hero band"><div class="wrap">
+ <div>
+  <h1>Le Mur des Mots <em>d'amour</em></h1>
+  <p class="lead">Les premières places sont les moins chères. Accrochez votre mot d'amour, faites-le voter par vos proches : les plus beaux entreront dans un livre. Le 14 février à minuit, le mur se ferme pour toujours.</p>
+  <div class="row" style="justify-content:flex-start;gap:12px">
+   <a class="btn" href="#ecrire" id="ctaTop">Prendre ma place</a>
+   <a class="btn ghost" href="#top">Voter</a>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="row"><div><div class="big" id="taken">0</div><div>cadenas accrochés</div></div>
+   <div style="text-align:right"><div class="big cd" id="days">–</div><div>avant fermeture</div></div></div>
+  <div class="bar"><i id="fill" style="width:0"></i></div>
+  <div class="tiers" id="tiers"></div>
+  <div id="left" style="font-size:15px"></div>
+ </div>
+</div></header>
+
+<section class="band sec topsec" id="top"><div class="wrap">
+ <div class="tophead">
+  <div><h2 id="topTitle">Le top 10 de la semaine</h2>
+   <p class="sub" style="margin:0" id="topSub">Le podium de chaque semaine entre dans le livre, avec le top 100 du classement général.</p></div>
+  <div class="note" id="bookCount"></div>
+ </div>
+ <div class="find"><input id="q" type="search" placeholder="Trouver un mot : prénom, pseudo…" aria-label="Trouver un mot"></div>
+ <div class="found" id="found"></div>
+ <div class="chips" id="chips" role="tablist" aria-label="Semaines"></div>
+ <div id="topBody"></div>
+ <div class="prizes">
+  <div class="prize"><b>Top 100 général + podiums de la semaine</b>Votre mot entre dans le livre du Mur des Mots, et vous recevez le livre en PDF. Son titre ? C'est vous qui le choisirez en janvier.</div>
+  <div class="prize"><b>Mot de la semaine</b><span id="prizeWeek"></span></div>
+  <div class="prize"><b>Podium général</b><span id="prizePrint"></span></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="mur"><div class="wrap">
+ <h2>Le mur</h2>
+ <p class="sub">Chaque case est un cadenas. Touchez un cadenas accroché pour lire son mot et voter.</p>
+ <div class="wall" id="wall" aria-label="Le mur des cadenas"></div>
+ <div class="legend"><span class="f">Place prise</span><span class="w">Mot entré dans le livre</span><span>Place libre</span><span class="x" id="exNote"></span></div>
+ <div class="cards" id="recent"></div>
+</div></section>
+
+<section class="band sec topsec" id="ecrire"><div class="wrap wgrid">
+ <div>
+  <h2>Écrire mon mot</h2>
+  <p class="sub">Pour quelqu'un, pour vous, ou pour celui qui ne le saura jamais. Sans compte, en deux minutes.</p>
+  <form id="f" novalidate>
+   <div class="two">
+    <label>De la part de <input id="de" maxlength="30" placeholder="Votre prénom ou pseudo" autocomplete="given-name"></label>
+    <label>Pour <input id="pour" maxlength="30" placeholder="Son prénom (facultatif)"></label>
+   </div>
+   <label>Votre mot <textarea id="texte" maxlength="270" placeholder="Ce que vous n'avez jamais osé dire…"></textarea></label>
+   <div class="count" id="count">0 / 250</div>
+   <label>Votre email (privé, jamais affiché) <input id="email" type="email" autocomplete="email" placeholder="pour recevoir le lien et le QR code"></label>
+   <label class="check"><input type="checkbox" id="ok"> <span>J'accepte les règles : pas d'insulte, pas de nom de famille, d'adresse ni de téléphone, pas de publicité. Mon mot est relu avant publication et remboursé s'il est refusé.</span></label>
+   <label class="check"><input type="checkbox" id="livre"> <span>Je participe au concours (<a href="reglement.html" target="_blank">règlement</a>) : si mon mot gagne, j'accepte qu'il soit publié dans le livre tiré du Mur des Mots (papier et numérique), signé de mon pseudo, sans rémunération. Sans cette case, mon mot reste sur le mur mais ne concourt pas.</span></label>
+   <label class="check"><input type="checkbox" id="reseaux"> <span>Faites-le voir ! J'accepte que mon mot soit diffusé une fois dans une vidéo du Mur sur YouTube, TikTok et Instagram, signé de mon pseudo, avec un appel à voter pour lui. Facultatif.</span></label>
+   <div class="msg" id="err" hidden></div>
+   <button class="btn" type="submit" id="pay">Réserver ma place</button>
+   <p class="note">Paiement unique et sécurisé par Stripe. Aucun abonnement. Le vote est gratuit et ouvert à tous.</p>
+  </form>
+ </div>
+ <div class="post" aria-live="polite">
+  <div class="n" id="pN">Place n° 0001</div>
+  <q id="pT">Ce que vous n'avez jamais osé dire…</q>
+  <div class="who" id="pW">De vous</div>
+  <div class="note" style="color:#ffd0da">Aperçu de votre carte. Le QR code est ajouté après publication.</div>
+ </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+ <h2>Comment ça marche</h2>
+ <div class="steps" style="margin-top:20px">
+  <div class="step"><h3>Écrivez</h3><p>Un mot de 250 caractères maximum, de votre part, pour qui vous voulez.</p></div>
+  <div class="step"><h3>Réservez</h3><p>Vous payez le prix de la prochaine place. Plus le mur se remplit, plus elle coûte.</p></div>
+  <div class="step"><h3>Faites voter</h3><p>Partagez votre lien, et si vous le souhaitez, votre mot passe dans une vidéo sur nos réseaux. Chacun peut le soutenir une fois par semaine, gratuitement.</p></div>
+  <div class="step"><h3>Entrez dans le livre</h3><p>Le podium de chaque semaine et le top 100 général sont publiés dans le livre.</p></div>
+ </div>
+ <div style="margin-top:32px;max-width:760px">
+  <details><summary>Comment entrer dans le livre ?</summary><p>Deux façons d'entrer dans le livre. 1) Le podium de la semaine : chaque semaine (du lundi au dimanche), les 3 mots les plus votés cette semaine-là, avec au moins 3 votes, entrent directement dans le livre. S'il en manque, Alex Harper complète le podium avec ses coups de cœur. Un mot qualifié ne concourt plus aux podiums suivants. 2) Le top 100 général : le 14 février à minuit, les 100 mots qui ont reçu le plus de votes depuis le début entrent aussi dans le livre. Un mot présent dans les deux n'est compté qu'une fois : le livre réunit donc entre 100 et 130 mots. En cas d'égalité, le mot qui a atteint ce nombre de votes en premier passe devant.</p></details>
+  <details><summary>Et le classement général ?</summary><p>Il additionne tous les votes reçus depuis le début du concours, y compris par les mots déjà qualifiés par un podium. À la fermeture, le 14 février à minuit, les 100 premiers entrent dans le livre et les 3 premiers gagnent le livre imprimé, livré chez eux.</p></details>
+  <details><summary>Comment voter ?</summary><p>Touchez le cœur sous un mot. La première fois, confirmez votre email avec le lien reçu : cela évite les votes en double. Vous pouvez soutenir autant de mots que vous voulez, chacun une fois par semaine (20 votes par jour maximum).</p></details>
+  <details><summary>Qu'est-ce qu'on gagne ?</summary><p id="faqPrize"></p></details>
+  <details><summary>Mon mot passera-t-il sur les réseaux ?</summary><p>Oui, si vous cochez la case prévue : chaque mot accepté est diffusé une fois dans la vidéo « Les mots du jour » sur YouTube, TikTok et Instagram, signé de votre pseudo, avec un appel à voter. Vous pouvez demander son retrait à tout moment.</p></details>
+  <details><summary>Combien de temps mon mot reste-t-il en ligne ?</summary><p id="faqKeep"></p></details>
+  <details><summary>Et si mon mot est refusé ?</summary><p>Vous êtes prévenu par email et remboursé intégralement. Vous pouvez aussi proposer une version corrigée.</p></details>
+  <details><summary>Pourquoi le prix augmente ?</summary><p>Parce que les places sont limitées : les premiers à s'accrocher paient moins. Le prix affiché est toujours celui que vous payez.</p></details>
+  <details><summary>Que se passe-t-il le 14 février ?</summary><p>Le mur et les votes se ferment à minuit. Le dernier podium et le top 100 général sont annoncés le lendemain, puis le livre est préparé. Les mots accrochés restent visibles.</p></details>
+  <details><summary>Puis-je faire retirer mon mot ?</summary><p>Oui, sur simple demande par email avec le lien de votre mot. Un mot déjà imprimé dans le livre ne peut plus en être retiré.</p></details>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <div><b>Le Mur des Mots d'amour</b> · édition 2027</div>
+ <div><a href="reglement.html">Règlement du concours</a> · <span id="legal"></span></div>
+</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mQ">
+ <div class="box">
+  <button class="x" data-close aria-label="Fermer">×</button>
+  <div class="meta"><span id="mN"></span><span id="mD"></span></div>
+  <q id="mQ"></q>
+  <div class="meta" id="mW"></div>
+  <div id="mVote"></div>
+  <div class="stand" id="mStand" hidden></div>
+  <div class="qr" id="mQr"></div>
+  <div class="acts">
+   <button class="btn" id="copy">Copier le lien</button>
+   <button class="btn ghost" id="dl">Télécharger la carte</button>
+  </div>
+  <button class="btn ghost" id="mine" style="color:var(--soft);border-color:var(--line)">C'est mon mot</button>
+  <div class="note" id="mInfo"></div>
+ </div>
+</div>
+
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-labelledby="lT">
+ <div class="box">
+  <button class="x" data-close aria-label="Fermer">×</button>
+  <h3 id="lT">Confirmez votre email pour voter</h3>
+  <p class="note" style="margin:0">Une seule fois : vous recevez un lien, vous cliquez, et votre vote est compté. Votre email n'est jamais affiché ni revendu.</p>
+  <form id="lf" novalidate>
+   <label>Votre email <input id="lEmail" type="email" autocomplete="email"></label>
+   <button class="btn" type="submit" id="lBtn">Recevoir mon lien de vote</button>
+   <div class="note" id="lMsg"></div>
+  </form>
+ </div>
+</div>
+<div class="mybar" id="mybar" hidden><div class="t" id="mybarT"></div><button class="btn" id="mybarB">Voir mon mot</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ============ CONFIGURATION (à remplir avant le lancement) ============ */
+const CONFIG = {
+  siteUrl: "https://alexharper.fr/murdesmots/",   // adresse définitive (avec le / final) — ne plus la changer après les premiers QR codes
+  wallStart: 2000, wallStep: 500,  // le mur affiche 2 000 cases, puis s'agrandit par 500 (aucune limite)
+  launch: "2026-12-07T00:00:00+01:00",   // lundi de la semaine 1 (doit être identique dans le SQL)
+  deadline: "2027-02-14T23:59:59+01:00",
+  weeks: 10,
+  showTop: 10, weeklyBook: 3, minVotes: 3,   // top 10 affiché ; le podium (3 votes min.) entre dans le livre, le jury complète si besoin
+  generalBook: 100,                          // le top 100 du classement général entre aussi dans le livre
+  maxChars: 250,
+  keepUntil: "31 décembre 2030",
+  tiers: [
+    { upTo: 300,  price: 4, link: "" },
+    { upTo: 1500, price: 6, link: "" },
+    { upTo: 2500, price: 8, link: "" },
+    { upTo: Infinity, price: 10, link: "" }  // dernier palier : sans limite
+  ],
+  web3formsKey: "",
+  supabaseUrl: "",                 // ex. "https://xxxx.supabase.co"
+  supabaseKey: "",                 // clé publique "anon"
+  pendingOffset: 0,
+  prizePdf: "Tous les auteurs publiés dans le livre le reçoivent en PDF.",
+  prizeWeek: "Le n°1 de chaque semaine a sa page d'honneur dans le livre, passe dans la vidéo de la semaine et reçoit une place offerte sur le mur.",
+  prizePrint: "Les 3 premiers du classement général reçoivent le livre broché, livré chez eux.",
+  seller: "Alex Harper — entreprise en personne physique, Belgique",
+  contact: ""
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(4, "0");
+const base = () => CONFIG.siteUrl || location.href.split("#")[0];
+const linkOf = m => base() + "#m-" + m.id;
+const WEEK = 6048e5, T0 = new Date(CONFIG.launch).getTime();
+const sb = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+const DEMO = !sb;
+let msgs = [], byId = new Map(), taken = 0, current = null, session = null;
+let lastAt = {}, scores = {}, myVotes = new Set(), coeurs = {}, weeksData = [], winners = new Map(), shownWeek = 1;
+
+const tierFor = place => CONFIG.tiers.find(t => place <= t.upTo) || CONFIG.tiers[CONFIG.tiers.length - 1];
+const closed = () => Date.now() > new Date(CONFIG.deadline).getTime();
+const realWeek = () => Math.floor((Date.now() - T0) / WEEK) + 1;
+const curWeek = () => Math.min(CONFIG.weeks, Math.max(1, realWeek()));
+const voteOpen = () => !closed() && (DEMO || realWeek() >= 1);
+const fmtDate = d => { try { return new Date(d).toLocaleDateString("fr-BE", {day:"numeric", month:"long"}); } catch(e) { return d; } };
+const who = m => [m.de ? "De " + m.de : "Anonyme", m.pour ? "pour " + m.pour : ""].filter(Boolean).join(" ");
+const heartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9z"/></svg>';
+function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3500); }
+
+/* ---------- compteurs ---------- */
+function renderStats(){
+  const next = taken + 1, t = tierFor(next), full = false;
+  const fin = CONFIG.tiers.filter(x => isFinite(x.upTo)), cap = fin.length ? fin[fin.length - 1].upTo : 1;
+  $("taken").textContent = taken.toLocaleString("fr-BE");
+  $("fill").style.width = Math.min(100, taken / cap * 100) + "%";
+  let start = 1;
+  $("tiers").innerHTML = CONFIG.tiers.map(x => {
+    const cls = taken >= x.upTo ? "done" : (x === t ? "on" : "");
+    const h = `<div class="tier ${cls}"><b>${x.price} €</b>${isFinite(x.upTo) ? `places ${start}–${x.upTo}` : `dès la place ${start}`}</div>`; start = x.upTo + 1; return h;
+  }).join("");
+  const rest = t.upTo - taken;
+  $("left").textContent = closed() ? "Le mur est fermé. Merci à tous !" : !isFinite(t.upTo) ? `Prochaine place : n° ${pad(next)} à ${t.price} €. Dernier prix, jusqu'à la fermeture.` :
+    `Prochaine place : n° ${pad(next)} à ${t.price} €. Plus que ${rest} place${rest > 1 ? "s" : ""} à ce prix.`;
+  $("pN").textContent = "Place n° " + pad(next);
+  const off = closed() || full;
+  $("pay").textContent = off ? "Le mur est fermé" : `Payer ${t.price} € et réserver ma place`;
+  $("pay").disabled = off; $("ctaTop").textContent = off ? "Lire le mur" : `Prendre ma place · ${t.price} €`;
+  if (off) $("ctaTop").href = "#mur";
+}
+function left(ms){ const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60; return d > 0 ? `${d} j ${h} h` : `${h} h ${mi} min`; }
+function tick(){
+  const ms = new Date(CONFIG.deadline) - Date.now();
+  $("days").textContent = ms <= 0 ? "Fermé" : left(ms);
+}
+
+/* ---------- classement ---------- */
+/* Le livre = top 100 du classement général (au 14 février) + top 3 de chaque semaine (s'il n'y est pas déjà). */
+const reached = (w, m) => (lastAt[w] || {})[m.id] || Infinity;
+let motSemaine = new Map(), genRank = new Map();
+function totals(){
+  const t = {}; for (const w in scores) for (const id in scores[w]) t[id] = (t[id] || 0) + scores[w][id]; return t;
+}
+function computeWeeks(){
+  motSemaine = new Map(); winners = new Map(); weeksData = []; genRank = new Map();
+  const last = closed() ? CONFIG.weeks : curWeek();
+  for (let w = 1; w <= last; w++) {
+    const s = scores[w] || {}, live = w === curWeek() && !closed() && realWeek() <= CONFIG.weeks;
+    const ranked = msgs.filter(m => m.livre && !winners.has(m.id) && (s[m.id] || 0) >= CONFIG.minVotes)
+      .sort((a, b) => (s[b.id] || 0) - (s[a.id] || 0) || reached(w, a) - reached(w, b) || a.place - b.place)
+      .slice(0, CONFIG.showTop).map((m, i) => ({m, rank: i + 1, votes: s[m.id] || 0}));
+    const pod = ranked.slice(0, CONFIG.weeklyBook), podIds = new Set(pod.map(x => x.m.id));
+    const cc = live ? [] : (coeurs[w] || []).filter(id => byId.has(id) && byId.get(id).livre && !winners.has(id) && !podIds.has(id))
+      .slice(0, CONFIG.weeklyBook - pod.length).map(id => ({m: byId.get(id), votes: s[id] || 0}));
+    if (!live && pod[0]) motSemaine.set(pod[0].m.id, w);
+    if (!live) { pod.forEach(x => winners.set(x.m.id, w)); cc.forEach(x => winners.set(x.m.id, w)); }
+    weeksData.push({w, live, ranked, cc, start: new Date(T0 + (w - 1) * WEEK)});
+  }
+  const t = totals();
+  const lastAll = m => Math.max(0, ...Object.keys(lastAt).map(w => lastAt[w][m.id] || 0)) || Infinity;
+  msgs.filter(m => m.livre && (t[m.id] || 0) > 0).sort((a, b) => t[b.id] - t[a.id] || lastAll(a) - lastAll(b) || a.place - b.place)
+    .forEach((m, i) => genRank.set(m.id, {rank: i + 1, votes: t[m.id]}));
+}
+const inBook = id => winners.has(id) || (closed() && (genRank.get(id)?.rank || 1e9) <= CONFIG.generalBook);
+const voteBtn = m => {
+  if (!m.livre) return `<span class="tag">Hors concours</span>`;
+  const on = myVotes.has(m.id), n = (scores[curWeek()] || {})[m.id] || 0;
+  return `<button class="heart ${on ? "on" : ""}" data-vote="${esc(m.id)}" aria-pressed="${on}" ${voteOpen() ? "" : "disabled"} aria-label="${on ? "Vous avez voté" : "Voter pour ce mot"}, ${n} vote${n > 1 ? "s" : ""} cette semaine">${heartSvg}${n}</button>`;
+};
+function renderGeneral(){
+  $("topTitle").textContent = "Le classement général";
+  $("topSub").textContent = closed()
+    ? `Classement final. Les ${CONFIG.generalBook} premiers entrent dans le livre, les 3 premiers reçoivent le livre imprimé.`
+    : `Tous les votes depuis le début. Le 14 février à minuit, les ${CONFIG.generalBook} premiers entrent dans le livre et les 3 premiers reçoivent le livre imprimé, livré chez eux.`;
+  const list = [...genRank.entries()].sort((a, b) => a[1].rank - b[1].rank).slice(0, 20).map(([id, r]) => ({m: byId.get(id), ...r}));
+  if (!list.length) { $("topBody").innerHTML = `<div class="empty">Pas encore de vote. Touchez le cœur sous votre mot préféré pour lancer le classement.</div>`; return; }
+  const badge = m => winners.has(m.id) ? ` · <span class="tag coeur">déjà qualifié (podium semaine ${winners.get(m.id)})</span>` : "";
+  const total = x => `<small style="white-space:nowrap">${x.votes} ♥ au total</small>`;
+  const pod = list.slice(0, 3).map(x => `<div class="pcard r${x.rank}" data-id="${esc(x.m.id)}" role="button" tabindex="0"><span class="rk">${x.rank}</span><q>${esc(x.m.texte)}</q><div class="meta"><span>${esc(who(x.m))}${badge(x.m)}</span>${total(x)}</div>${closed() ? "" : `<div>${voteBtn(x.m)}</div>`}</div>`).join("");
+  const rest = list.slice(3).map(x => `<div class="li" data-id="${esc(x.m.id)}" role="button" tabindex="0"><span class="n">${x.rank}</span><span><q>${esc(x.m.texte)}</q><small>${esc(who(x.m))}${badge(x.m)}</small></span>${total(x)}</div>`).join("");
+  const more = genRank.size > 20 ? `<p class="note">… et ${genRank.size - 20} autres mots classés. Ouvrez un mot pour voir sa place.</p>` : "";
+  $("topBody").innerHTML = `<div class="podium">${pod}</div><div class="list">${rest}</div>${more}`;
+}
+function renderTop(){
+  $("bookCount").textContent = closed()
+    ? `${msgs.filter(m => inBook(m.id)).length} mots dans le livre`
+    : `${winners.size} mot${winners.size > 1 ? "s" : ""} déjà qualifié${winners.size > 1 ? "s" : ""} par les podiums · + le top ${CONFIG.generalBook} général le 14 février`;
+  $("chips").innerHTML = `<button class="chip ${shownWeek === 0 ? "on" : ""}" role="tab" aria-selected="${shownWeek === 0}" data-week="0">Classement général</button>` + weeksData.map(d => `<button class="chip ${d.w === shownWeek ? "on" : ""}" role="tab" aria-selected="${d.w === shownWeek}" data-week="${d.w}">Semaine ${d.w}${d.live ? " · en cours" : ""}</button>`).join("");
+  if (shownWeek === 0) return renderGeneral();
+  const d = weeksData.find(x => x.w === shownWeek) || weeksData[weeksData.length - 1];
+  if (!d) { $("topBody").innerHTML = ""; return; }
+  const end = new Date(d.start.getTime() + WEEK - 1);
+  $("topTitle").textContent = d.live ? "Le top 10 de la semaine" : `Le top 10 de la semaine ${d.w}`;
+  $("topSub").textContent = d.live
+    ? (DEMO && realWeek() < 1 ? "Aperçu avec des votes fictifs : le concours commence le 7 décembre." : `Classement en direct, clôture dans ${left(end - Date.now())}. Le podium (3 votes minimum) entre directement dans le livre.`)
+    : `Du ${fmtDate(d.start)} au ${fmtDate(end)}. Le podium est entré dans le livre.`;
+  if (!d.ranked.length && !d.cc.length) { $("topBody").innerHTML = `<div class="empty">${d.live ? "Pas encore de mot à 3 votes cette semaine. Touchez le cœur sous votre mot préféré !" : "Pas assez de votes cette semaine : le podium est choisi par Alex Harper."}</div>`; return; }
+  const pod = d.ranked.slice(0, 3).map(x => `<div class="pcard r${x.rank}" data-id="${esc(x.m.id)}" role="button" tabindex="0"><span class="rk">${x.rank}</span><span class="tag coeur">${x.rank === 1 ? (d.live ? "En tête : futur Mot de la semaine" : "Mot de la semaine · dans le livre") : (d.live ? "Sur le podium" : "Dans le livre")}</span><q>${esc(x.m.texte)}</q><div class="meta"><span>${esc(who(x.m))}</span>${d.live ? voteBtn(x.m) : `<span>${x.votes} vote${x.votes > 1 ? "s" : ""}</span>`}</div></div>`).join("");
+  const li = (x, n, tag) => `<div class="li" data-id="${esc(x.m.id)}" role="button" tabindex="0"><span class="n">${n}</span><span><q>${esc(x.m.texte)}</q><small>${esc(who(x.m))}${tag ? ` · <span class="tag coeur">${tag}</span>` : ""}</small></span>${d.live && !tag ? voteBtn(x.m) : `<small>${x.votes} ♥</small>`}</div>`;
+  const cc = d.cc.map((x, i) => li(x, d.ranked.slice(0, 3).length + i + 1, "coup de cœur · dans le livre")).join("");
+  const rest = d.ranked.slice(3).map(x => li(x, x.rank)).join("");
+  $("topBody").innerHTML = `<div class="podium">${pod}</div><div class="list">${cc}${rest}</div>`;
+}
+
+
+/* ---------- mon mot ---------- */
+let mine = []; try { mine = JSON.parse(localStorage.getItem("mdm-mine") || "[]"); } catch(e) {}
+const saveMine = () => { try { localStorage.setItem("mdm-mine", JSON.stringify(mine)); } catch(e) {} };
+function standing(m){
+  const w = curWeek(), s = scores[w] || {}, live = !closed() && realWeek() >= 1 || DEMO;
+  const rows = msgs.filter(x => x.livre && !winners.has(x.id) && (s[x.id] || 0) > 0)
+    .sort((a, b) => (s[b.id] || 0) - (s[a.id] || 0) || reached(w, a) - reached(w, b) || a.place - b.place);
+  const wi = rows.findIndex(x => x.id === m.id), wv = s[m.id] || 0;
+  const third = rows[CONFIG.weeklyBook - 1] ? (s[rows[CONFIG.weeklyBook - 1].id] || 0) : 0;
+  const g = genRank.get(m.id), sorted = [...genRank.values()].sort((a, b) => a.rank - b.rank);
+  const hundred = sorted[CONFIG.generalBook - 1];
+  return {live, wRank: wi >= 0 ? wi + 1 : null, wv, gapPod: Math.max(CONFIG.minVotes - wv, third - wv + 1, 0),
+    gRank: g ? g.rank : null, gv: g ? g.votes : 0, gapTop: hundred ? Math.max(0, hundred.votes - (g ? g.votes : 0) + 1) : 0};
+}
+const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+function standingHtml(m){
+  if (!m.livre) return "Ce mot ne participe pas au concours.";
+  const st = standing(m), out = [];
+  if (winners.has(m.id)) out.push(`<b>Dans le livre</b> grâce au podium de la semaine ${winners.get(m.id)}.`);
+  else if (st.live) out.push(st.wRank ? `<b>${st.wRank}${st.wRank === 1 ? "er" : "e"} cette semaine</b> · ${pl(st.wv, "vote")}` : `<b>Pas encore de vote cette semaine.</b>`),
+    out.push(st.wRank && st.wRank <= CONFIG.weeklyBook && st.wv >= CONFIG.minVotes ? "Sur le podium ! Tenez bon jusqu'à dimanche minuit." : `Encore ${pl(st.gapPod, "vote")} pour monter sur le podium.`);
+  out.push(st.gRank ? `<b>${st.gRank}${st.gRank === 1 ? "er" : "e"} au classement général</b> · ${pl(st.gv, "vote")} au total` : "Pas encore classé au général.");
+  if (!closed()) out.push(st.gRank && st.gRank <= CONFIG.generalBook ? `Dans le top ${CONFIG.generalBook} : le livre vous tend les bras.` : st.gapTop ? `Encore ${pl(st.gapTop, "vote")} pour entrer dans le top ${CONFIG.generalBook}.` : `Le top ${CONFIG.generalBook} est encore ouvert : chaque vote compte.`);
+  return out.map(x => `<div>${x}</div>`).join("");
+}
+function renderMine(){
+  const ids = mine.filter(id => byId.has(id)), bar = $("mybar");
+  if (!ids.length) { bar.hidden = true; document.body.classList.remove("hasbar"); return; }
+  const m = byId.get(ids[0]), st = standing(m);
+  let t = `<b>Mon mot</b> · `;
+  if (!m.livre) t += "hors concours";
+  else if (winners.has(m.id)) t += `dans le livre (semaine ${winners.get(m.id)})${st.gRank ? ` · ${st.gRank}e au général` : ""}`;
+  else t += `${st.wRank ? `${st.wRank}e cette semaine` : "0 vote cette semaine"}${st.gRank ? ` · ${st.gRank}e au général` : ""}${st.live && !(st.wRank && st.wRank <= 3 && st.wv >= CONFIG.minVotes) ? ` · encore ${pl(st.gapPod, "vote")} pour le podium` : ""}`;
+  if (ids.length > 1) t += ` <span style="opacity:.75">(+${ids.length - 1})</span>`;
+  $("mybarT").innerHTML = t; bar.hidden = false; document.body.classList.add("hasbar"); bar.dataset.id = m.id;
+}
+function search(){
+  const q = $("q").value.trim().toLowerCase();
+  if (q.length < 2) { $("found").innerHTML = ""; return; }
+  const res = msgs.filter(m => [m.de, m.pour, m.texte, m.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 8);
+  $("found").innerHTML = res.length ? res.map(m => { const g = genRank.get(m.id); return `<div class="li" data-id="${esc(m.id)}" role="button" tabindex="0"><span class="n">${pad(m.place)}</span><span><q>${esc(m.texte)}</q><small>${esc(who(m))}</small></span><small style="white-space:nowrap">${g ? g.rank + "e au général" : "—"}</small></div>`; }).join("") : `<div class="note">Aucun mot trouvé.</div>`;
+}
+
+/* ---------- mur ---------- */
+function renderWall(){
+  const byPlace = new Map(msgs.map(m => [m.place, m]));
+  const cells = [];
+  const size = Math.max(CONFIG.wallStart, Math.ceil((taken + 1) / CONFIG.wallStep) * CONFIG.wallStep);
+  for (let i = 1; i <= size; i++) {
+    const m = byPlace.get(i);
+    cells.push(m ? `<button class="cell full ${inBook(m.id) ? "win" : ""}" data-id="${esc(m.id)}" aria-label="Place ${i}, lire le mot"></button>` : `<span class="cell" aria-hidden="true"></span>`);
+  }
+  $("wall").innerHTML = cells.join("");
+  const recent = [...msgs].sort((a, b) => b.place - a.place).slice(0, 12);
+  $("recent").innerHTML = recent.map(m => `<div class="mcard"><button class="open" data-id="${esc(m.id)}"><q>${esc(m.texte)}</q></button><div class="meta"><span>${esc(who(m))} · n° ${pad(m.place)}</span>${voteBtn(m)}</div>${m.exemple ? '<span class="ex" style="align-self:flex-start">exemple fictif</span>' : ""}</div>`).join("");
+  $("exNote").textContent = msgs.some(m => m.exemple) ? "Les mots « exemple fictif » et leurs votes servent de démonstration." : "";
+}
+function renderAll(){ computeWeeks(); renderStats(); renderTop(); renderWall(); renderMine(); if ($("q").value) search(); if (current) { $("mVote").innerHTML = voteBtn(current); $("mStand").innerHTML = standingHtml(current); } }
+
+/* ---------- vote ---------- */
+async function loadScores(){
+  if (DEMO) return;
+  const r = await sb.rpc("scores");
+  if (r.error) return;
+  const s = {}, l = {}; for (const row of r.data || []) { (s[row.week] ||= {})[row.message_id] = Number(row.votes); (l[row.week] ||= {})[row.message_id] = new Date(row.last_vote).getTime(); }
+  scores = s; lastAt = l;
+}
+async function loadMine(){
+  if (DEMO || !session) return;
+  const r = await sb.from("votes").select("message_id").eq("week", realWeek());
+  if (!r.error) myVotes = new Set((r.data || []).map(x => x.message_id));
+}
+async function vote(id){
+  if (!voteOpen()) return toast(closed() ? "Les votes sont fermés." : "Les votes ouvrent le 7 décembre.");
+  if (myVotes.has(id)) return toast("Vous avez déjà soutenu ce mot cette semaine. Revenez lundi !");
+  if (DEMO) { myVotes.add(id); const w = curWeek(); (scores[w] ||= {})[id] = (scores[w][id] || 0) + 1; (lastAt[w] ||= {})[id] = Date.now(); renderAll(); return toast("Merci pour votre vote (démo)."); }
+  if (!session) { try { localStorage.setItem("mdm-pending-vote", id); } catch(e) {} $("login").classList.add("open"); $("lEmail").focus(); return; }
+  const r = await sb.from("votes").insert({message_id: id});
+  if (r.error) {
+    if (r.error.code === "23505") { myVotes.add(id); renderAll(); return toast("Vous avez déjà soutenu ce mot cette semaine."); }
+    return toast(/limite/i.test(r.error.message) ? "Limite de 20 votes par jour atteinte. À demain !" : "Le vote n'a pas pu être enregistré. Réessayez.");
+  }
+  myVotes.add(id); const w = curWeek(); (scores[w] ||= {})[id] = (scores[w][id] || 0) + 1; (lastAt[w] ||= {})[id] = Date.now(); renderAll(); toast("Merci pour votre vote !");
+}
+async function sendLink(e){
+  e.preventDefault(); const email = $("lEmail").value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { $("lMsg").textContent = "Indiquez un email valide."; return; }
+  $("lBtn").disabled = true; $("lMsg").textContent = "Envoi…";
+  const r = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: base()}});
+  $("lBtn").disabled = false;
+  $("lMsg").textContent = r.error ? "L'envoi a échoué, réessayez dans une minute." : "C'est parti ! Ouvrez l'email reçu et cliquez sur le lien : votre vote sera compté automatiquement.";
+}
+
+/* ---------- message ---------- */
+function openMsg(id, push){
+  const m = byId.get(id); if (!m) return;
+  current = m;
+  $("mN").textContent = "Place n° " + pad(m.place);
+  $("mD").textContent = fmtDate(m.date);
+  $("mQ").textContent = m.texte;
+  $("mW").textContent = who(m) + (m.exemple ? " · exemple fictif" : "") + (motSemaine.has(m.id) ? ` · Mot de la semaine ${motSemaine.get(m.id)}` : winners.has(m.id) ? ` · dans le livre (podium semaine ${winners.get(m.id)})` : "") + (genRank.has(m.id) ? ` · ${genRank.get(m.id).rank}e au classement général` : "");
+  $("mVote").innerHTML = voteBtn(m);
+  $("mStand").hidden = false; $("mStand").innerHTML = standingHtml(m);
+  $("mine").textContent = mine.includes(m.id) ? "Ce n'est pas mon mot" : "C'est mon mot (le suivre en bas de l'écran)";
+  $("mInfo").textContent = "";
+  const q = $("mQr"); q.innerHTML = "";
+  if (window.QRCode) new QRCode(q, {text: linkOf(m), width: 320, height: 320, colorDark: "#2a0d17", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+  else q.textContent = "QR indisponible";
+  $("modal").classList.add("open");
+  if (push && location.hash !== "#m-" + m.id) history.replaceState(null, "", "#m-" + m.id);
+}
+function closeAll(){
+  $("login").classList.remove("open");
+  if ($("modal").classList.contains("open")) { $("modal").classList.remove("open"); current = null; if (location.hash.startsWith("#m-")) history.replaceState(null, "", location.pathname + location.search); }
+}
+function wrapLines(ctx, text, maxW){
+  const words = text.split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+function cardCanvas(m){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d");
+  x.fillStyle = "#8f1234"; x.fillRect(0, 0, 1080, 1350);
+  x.fillStyle = "#ffb3c1"; x.font = "500 36px Outfit, sans-serif"; x.textAlign = "center";
+  x.fillText("LE MUR DES MOTS D'AMOUR · PLACE N° " + pad(m.place), 540, 120);
+  const fs = m.texte.length > 170 ? 46 : m.texte.length > 110 ? 54 : 64, lh = Math.round(fs * 1.32);
+  x.fillStyle = "#fff"; x.font = fs + "px 'DM Serif Display', Georgia, serif";
+  const lines = wrapLines(x, "« " + m.texte + " »", 900);
+  let y = 540 - (lines.length - 1) * lh / 2;
+  lines.forEach(l => { x.fillText(l, 540, y); y += lh; });
+  x.font = "40px Outfit, sans-serif"; x.fillStyle = "#ffd0da"; x.fillText(who(m), 540, y + 30);
+  x.font = "500 34px Outfit, sans-serif"; x.fillStyle = "#fff"; x.fillText(inBook(m.id) ? "♥ Entré dans le livre" : "♥ Votez pour ce mot : scannez-moi", 540, 990);
+  const qi = $("mQr").querySelector("canvas") || $("mQr").querySelector("img");
+  x.fillStyle = "#fff"; x.fillRect(420, 1030, 240, 240);
+  if (qi) try { x.drawImage(qi, 440, 1050, 200, 200); } catch(e) {}
+  return c;
+}
+
+/* ---------- formulaire ---------- */
+const fields = ["de", "pour", "texte"];
+function preview(){
+  const t = $("texte").value.trim(), n = $("texte").value.length;
+  $("count").textContent = `${n} / ${CONFIG.maxChars}`; $("count").classList.toggle("over", n > CONFIG.maxChars);
+  $("pT").textContent = t || "Ce que vous n'avez jamais osé dire…";
+  $("pW").textContent = who({de: $("de").value.trim() || "vous", pour: $("pour").value.trim()});
+  try { localStorage.setItem("mdm-draft", JSON.stringify(Object.fromEntries(fields.map(f => [f, $(f).value])))); } catch(e) {}
+}
+const banned = /(https?:\/\/|www\.|@\S+\.\w|\b\d{2}[\s.]?\d{2}[\s.]?\d{2}[\s.]?\d{2}\b)/i;
+function fail(t){ $("err").hidden = false; $("err").textContent = t; }
+async function submit(e){
+  e.preventDefault(); $("err").hidden = true;
+  const texte = $("texte").value.trim(), email = $("email").value.trim();
+  if (texte.length < 3) return fail("Écrivez votre mot avant de réserver.");
+  if (texte.length > CONFIG.maxChars) return fail(`Votre mot dépasse ${CONFIG.maxChars} caractères.`);
+  if (banned.test(texte)) return fail("Pas de lien, d'email ni de numéro de téléphone dans le mot, s'il vous plaît.");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return fail("Indiquez un email valide pour recevoir votre lien et votre QR code.");
+  if (!$("ok").checked) return fail("Merci d'accepter les règles du mur.");
+  const t = tierFor(taken + 1);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+  if (!t.link || !CONFIG.web3formsKey) return fail(`Mode démo : le paiement n'est pas encore branché. Votre commande aurait la référence ${id}, au prix de ${t.price} €.`);
+  $("pay").disabled = true; $("pay").textContent = "Un instant…";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
+      body: JSON.stringify({access_key: CONFIG.web3formsKey, subject: `Mur des mots · ${id} · ${t.price} €`, from_name: "Mur des Mots", reference: id, prix: t.price + " €",
+        de: $("de").value.trim(), pour: $("pour").value.trim(), texte, email, livre: $("livre").checked ? "OUI — accepte le livre et le concours" : "NON — hors concours", reseaux: $("reseaux").checked ? "OUI — diffusion réseaux" : "NON — pas de réseaux"})});
+    if (!r.ok) throw new Error();
+    try { localStorage.removeItem("mdm-draft"); } catch(e) {}
+    location.href = `${t.link}?client_reference_id=${id}&prefilled_email=${encodeURIComponent(email)}`;
+  } catch(err) { fail("L'envoi a échoué. Vérifiez votre connexion et réessayez."); renderStats(); }
+}
+
+function route(){
+  const h = location.hash;
+  if (h.startsWith("#access_token") || h.startsWith("#error")) return;
+  if (h.startsWith("#moi-")) { const id = h.slice(5); if (byId.has(id) && !mine.includes(id)) { mine.unshift(id); saveMine(); renderMine(); } history.replaceState(null, "", "#m-" + id); openMsg(id, false); return; }
+  if (h.startsWith("#m-")) openMsg(h.slice(3), false); else if ($("modal").classList.contains("open")) closeAll();
+  if (h === "#merci") $("merci").style.display = "block";
+}
+
+/* ---------- démarrage ---------- */
+$("faqKeep").textContent = `Au minimum jusqu'au ${CONFIG.keepUntil}, sans abonnement, puis aussi longtemps que le site existe. Votre lien et votre QR code restent les mêmes.`;
+$("prizeWeek").textContent = CONFIG.prizeWeek; $("prizePrint").textContent = CONFIG.prizePrint;
+$("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} Les gagnants sont contactés par email après la fermeture du mur.`;
+$("legal").textContent = CONFIG.seller + (CONFIG.contact ? " · " + CONFIG.contact : "");
+try { const d = JSON.parse(localStorage.getItem("mdm-draft") || "{}"); fields.forEach(f => { if (d[f]) $(f).value = d[f]; }); } catch(e) {}
+fields.forEach(f => $(f).addEventListener("input", preview));
+$("f").addEventListener("submit", submit);
+$("lf").addEventListener("submit", sendLink);
+$("q").addEventListener("input", search);
+$("mybarB").addEventListener("click", () => openMsg($("mybar").dataset.id, true));
+$("mine").addEventListener("click", () => { if (!current) return; const i = mine.indexOf(current.id); if (i >= 0) mine.splice(i, 1); else mine.unshift(current.id); saveMine(); renderMine(); $("mine").textContent = mine.includes(current.id) ? "Ce n'est pas mon mot" : "C'est mon mot (le suivre en bas de l'écran)"; toast(i >= 0 ? "Mot retiré du suivi." : "Votre classement est maintenant affiché en bas de l'écran."); });
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-vote]"); if (v) { e.stopPropagation(); vote(v.dataset.vote); return; }
+  const wk = e.target.closest("[data-week]"); if (wk) { shownWeek = +wk.dataset.week; renderTop(); return; }
+  if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) { closeAll(); return; }
+  const b = e.target.closest("[data-id]"); if (b) openMsg(b.dataset.id, true);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeAll();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role=button][data-id]')) { e.preventDefault(); openMsg(e.target.dataset.id, true); }
+});
+$("copy").addEventListener("click", async () => { if (!current) return; try { await navigator.clipboard.writeText(linkOf(current)); $("mInfo").textContent = "Lien copié. Envoyez-le pour faire voter vos proches !"; } catch(e) { $("mInfo").textContent = linkOf(current); } });
+$("dl").addEventListener("click", () => { if (!current) return; const a = document.createElement("a"); a.href = cardCanvas(current).toDataURL("image/png"); a.download = `mur-des-mots-place-${pad(current.place)}.png`; a.click(); $("mInfo").textContent = "Si le téléchargement ne démarre pas, faites une capture d'écran de la carte."; });
+window.addEventListener("hashchange", route);
+preview(); tick(); setInterval(tick, 30000);
+
+if (sb) sb.auth.onAuthStateChange(async (ev, s) => {
+  session = s;
+  if (s) {
+    if (location.hash.startsWith("#access_token")) history.replaceState(null, "", location.pathname + location.search);
+    $("login").classList.remove("open");
+    await loadMine();
+    let p = null; try { p = localStorage.getItem("mdm-pending-vote"); localStorage.removeItem("mdm-pending-vote"); } catch(e) {}
+    if (p) vote(p); else renderAll();
+  }
+});
+
+const getJson = (f, d) => fetch(f, {cache: "no-store"}).then(r => r.ok ? r.json() : d).catch(() => d);
+Promise.all([getJson("messages.json", []), getJson("coups-de-coeur.json", {})]).then(async ([m, c]) => {
+  msgs = Array.isArray(m) ? m.filter(x => x && x.id && x.texte) : [];
+  // Les exemples (exemple: true) disparaissent tout seuls dès le 1er vrai mot publié ou à l'ouverture du concours
+  if (msgs.some(x => !x.exemple) || Date.now() >= T0) msgs = msgs.filter(x => !x.exemple);
+  byId = new Map(msgs.map(x => [x.id, x])); coeurs = c && typeof c === "object" ? c : {};
+  taken = Math.max(msgs.reduce((a, x) => Math.max(a, x.place || 0), 0), msgs.length) + CONFIG.pendingOffset;
+  if (DEMO) { const s = {}; msgs.forEach((x, i) => { const v = (x.place * 37) % 23 - 6; if (v > 0) s[x.id] = v; }); scores = {[curWeek()]: s}; }
+  else { await loadScores(); setInterval(async () => { await loadScores(); renderAll(); }, 60000); }
+  shownWeek = curWeek(); renderAll(); route();
+});
+}
+</script>
+</body>
+</html>

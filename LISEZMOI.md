@@ -1,3 +1,14 @@
+# Le Mur des Mots d'amour — décembre 2026
+
+Nouveau dossier `murdesmots/` → https://alexharper.fr/murdesmots/
+- index.html : le mur, le formulaire, le vote, les classements (réglages dans CONFIG en haut du script)
+- reglement.html : règlement du concours (passages surlignés en jaune à compléter)
+- messages.json : les mots publiés (les 30 exemples disparaissent seuls au 1er vrai mot ou le 7 décembre)
+- coups-de-coeur.json : coups de cœur pour compléter les podiums
+Le guide complet, le SQL Supabase et le générateur de vidéos sont dans murdesmots.zip (hors du site).
+
+---
+
 # Mise à jour du 19 octobre 2026 — chansons personnalisées + paiement
 
 - chansons.html : nouveaux onglets « Noël & fêtes » (affiché en premier pour la saison) et « Diplôme ».
