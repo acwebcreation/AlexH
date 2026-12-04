@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Mur des Mots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail, net et rapide
+   IDEA: la boîte aux lettres du mur — on trie le courrier avant de l'accrocher
+   PICTURE: la file des mots en attente, chacun prêt à être accepté d'un geste
+   COLOUR and TYPE: framboise pour l'en-tête, blanc, vert pour accepter ; DM Serif Display + Outfit
+   LAYOUT: en-tête avec compteurs, onglets, une colonne de cartes */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f7,#140a0e);--card:light-dark(#fff,#21101a);--ink:light-dark(#2a0d17,#fbe9ee);--soft:light-dark(#6d4a55,#c9a5b1);--line:light-dark(#f1cdd6,#3d1a25);--deep:#8f1234;--acc:#ff4d6d;--ok:#1f7a4d;--blush:light-dark(#ffe4ea,#2c1019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+header{background:var(--deep);color:#fff;padding:20px max(4vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+h1{font-size:30px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tab{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:500 15px Outfit,sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:#fff;color:var(--deep);border-color:#fff}.tab b{font-size:17px;margin-left:4px}
+main{padding:20px max(4vw,16px) 60px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.tools input{flex:1 1 220px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Outfit,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{color:#b3123b}.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid #ffb3c1;outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+input,textarea,select{font:16px Outfit,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical;font:20px/1.35 "DM Serif Display",Georgia,serif}
+.list{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft);align-items:center}
+.ref{font-family:ui-monospace,Menlo,monospace;color:var(--ink);font-weight:500}
+.tag{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--blush);color:var(--ink);white-space:nowrap}.tag.off{opacity:.55;text-decoration:line-through}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.count{font-size:13px;color:var(--soft);text-align:right;margin-top:-6px}.count.over{color:#b3123b;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.done{background:var(--blush);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:15px}
+.done pre{white-space:pre-wrap;font:14px/1.45 Outfit,sans-serif;margin:0;background:var(--card);border-radius:10px;padding:10px;border:1px solid var(--line)}
+.empty{padding:40px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:18px;background:var(--card)}
+.login{max-width:440px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:14px}
+.demo{background:#fff3b0;color:#4a3b00;padding:10px 16px;text-align:center;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:90vw}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.acts .btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Mode démo : Supabase n'est pas encore branché. Les actions ne sont pas enregistrées.</div>
+<header><div class="wrap">
+ <div class="top"><h1>Le Mur des Mots · admin</h1><div id="who" style="font-size:14px;opacity:.85"></div></div>
+ <div class="counts" id="tabs" hidden>
+  <button class="tab on" data-tab="pending">En attente <b id="cP">0</b></button>
+  <button class="tab" data-tab="approved">Publiés <b id="cA">0</b></button>
+  <button class="tab" data-tab="refused">Refusés <b id="cR">0</b></button>
+ </div>
+</div></header>
+
+<main><div class="wrap">
+ <form class="login" id="login" hidden>
+  <h2>Connexion</h2>
+  <p style="margin:0;color:var(--soft)">Entrez votre email d'administrateur : vous recevez un lien de connexion.</p>
+  <label>Email <input id="email" type="email" autocomplete="email" required></label>
+  <button class="btn main" id="send">Recevoir mon lien</button>
+  <div id="lmsg" style="font-size:14px;color:var(--soft)"></div>
+ </form>
+ <div id="app" hidden>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Chercher : texte, prénom, email, référence…" aria-label="Chercher">
+   <button class="btn" id="reload">Actualiser</button>
+   <button class="btn" id="export">Copier messages.json</button>
+  </div>
+  <div class="list" id="list"></div>
+ </div>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ============ CONFIGURATION (mêmes valeurs que dans index.html) ============ */
+const CONFIG = {
+  siteUrl: "https://alexharper.fr/murdesmots/",
+  supabaseUrl: "",
+  supabaseKey: "",
+  launch: "2026-12-07T00:00:00+01:00", weeks: 10, maxChars: 250
+};
+/* ========================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sb = CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+const DEMO = !sb;
+const pad = n => String(n).padStart(4, "0");
+let rows = [], tab = "pending", done = {};
+function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3000); }
+const fmt = d => { try { return new Date(d).toLocaleString("fr-BE", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); } catch(e) { return ""; } };
+const curWeek = () => Math.min(CONFIG.weeks, Math.max(1, Math.floor((Date.now() - new Date(CONFIG.launch)) / 6048e5) + 1));
+async function copy(t, msg){ try { await navigator.clipboard.writeText(t); toast(msg || "Copié."); } catch(e) { prompt("Copiez :", t); } }
+
+const mailText = m => `Bonjour ${m.de || ""},
+
+Votre mot est accroché sur le Mur des Mots d'amour, à la place n° ${pad(m.place)} !
+
+Votre lien personnel (votre classement s'affiche en bas de l'écran) :
+${CONFIG.siteUrl}#moi-${m.id}
+
+Le lien à partager pour faire voter vos proches :
+${CONFIG.siteUrl}#m-${m.id}
+
+${m.livre ? "Chaque vote compte : le podium de chaque semaine et le top 100 général entrent dans le livre.\n\n" : ""}Merci et belle Saint-Valentin,
+Alex Harper`;
+
+function flags(m){ return `<span class="tag ${m.livre ? "" : "off"}">Livre</span><span class="tag ${m.reseaux ? "" : "off"}">Réseaux</span>`; }
+
+function card(m){
+  const head = `<div class="meta"><span class="ref">${esc(m.id)}</span><span>${fmt(m.created_at)}</span>${m.prix ? `<span>${esc(m.prix)} €</span>` : ""}${m.place ? `<span>Place n° ${pad(m.place)}</span>` : ""}${flags(m)}</div>`;
+  const email = `<div class="meta"><span>${esc(m.email)}</span><button class="btn" data-a="mail" data-id="${esc(m.id)}" style="min-height:36px;padding:0 10px">Copier l'email</button></div>`;
+  const form = `<div class="two"><label>De la part de <input data-f="de" value="${esc(m.de)}" maxlength="30"></label><label>Pour <input data-f="pour" value="${esc(m.pour)}" maxlength="30"></label></div>
+    <label>Le mot <textarea data-f="texte" maxlength="${CONFIG.maxChars + 20}">${esc(m.texte)}</textarea></label><div class="count">${m.texte.length} / ${CONFIG.maxChars}</div>`;
+  let acts = "";
+  if (m.status === "pending") acts = `<a class="btn" href="https://dashboard.stripe.com/search?query=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">Vérifier le paiement</a>
+    <button class="btn ok" data-a="accept" data-id="${esc(m.id)}">Accepter et publier</button><button class="btn no" data-a="refuse" data-id="${esc(m.id)}">Refuser</button>`;
+  if (m.status === "approved") {
+    const w = curWeek(), opts = ['<option value="">Pas de coup de cœur</option>'].concat(Array.from({length: CONFIG.weeks}, (_, i) => `<option value="${i + 1}" ${m.coeur_week === i + 1 ? "selected" : ""}>Coup de cœur semaine ${i + 1}${i + 1 === w ? " (en cours)" : ""}</option>`)).join("");
+    acts = `<button class="btn" data-a="save" data-id="${esc(m.id)}">Enregistrer les corrections</button><select data-a="coeur" data-id="${esc(m.id)}" aria-label="Coup de cœur" style="width:auto;flex:1 1 220px">${opts}</select>
+      <button class="btn" data-a="links" data-id="${esc(m.id)}">Lien et email client</button><a class="btn" href="${esc(CONFIG.siteUrl)}#m-${esc(m.id)}" target="_blank" rel="noopener">Voir sur le mur</a><button class="btn no" data-a="remove" data-id="${esc(m.id)}">Retirer du mur</button>`;
+  }
+  if (m.status === "refused") acts = `<button class="btn" data-a="back" data-id="${esc(m.id)}">Remettre en attente</button><button class="btn no" data-a="delete" data-id="${esc(m.id)}">Supprimer définitivement</button>`;
+  const d = done[m.id] ? `<div class="done"><b>Publié à la place n° ${pad(m.place)}.</b> Envoyez ce message au client :<pre>${esc(mailText(m))}</pre>
+    <div class="acts"><button class="btn main" data-a="copymail" data-id="${esc(m.id)}">Copier le message</button><a class="btn" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Votre mot est sur le Mur des Mots d'amour")}&body=${encodeURIComponent(mailText(m))}">Ouvrir dans ma messagerie</a></div></div>` : "";
+  return `<article class="card" data-card="${esc(m.id)}">${head}${email}${form}<div class="acts">${acts}</div>${d}</article>`;
+}
+
+function render(){
+  $("cP").textContent = rows.filter(m => m.status === "pending").length;
+  $("cA").textContent = rows.filter(m => m.status === "approved").length;
+  $("cR").textContent = rows.filter(m => m.status === "refused").length;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  const q = $("q").value.trim().toLowerCase();
+  let list = rows.filter(m => m.status === tab && (!q || [m.id, m.de, m.pour, m.texte, m.email].some(v => String(v || "").toLowerCase().includes(q))));
+  list.sort(tab === "approved" ? (a, b) => b.place - a.place : (a, b) => new Date(a.created_at) - new Date(b.created_at));
+  $("list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${tab === "pending" ? "Aucun mot en attente. Tout est à jour !" : "Rien ici pour l'instant."}</div>`;
+}
+
+const edits = id => { const c = document.querySelector(`[data-card="${CSS.escape(id)}"]`), o = {}; c.querySelectorAll("[data-f]").forEach(i => o[i.dataset.f] = i.value.trim()); return o; };
+async function update(id, patch){
+  const m = rows.find(x => x.id === id);
+  if (DEMO) { Object.assign(m, patch); return true; }
+  const r = await sb.from("messages").update(patch).eq("id", id);
+  if (r.error) { toast("Erreur : " + r.error.message); return false; }
+  Object.assign(m, patch); return true;
+}
+async function act(a, id, el){
+  const m = rows.find(x => x.id === id); if (!m) return;
+  if (a === "mail") return copy(m.email, "Email copié.");
+  if (a === "copymail") return copy(mailText(m), "Message copié.");
+  if (a === "links") { done[id] = !done[id]; return render(); }
+  if (a === "coeur") { const v = el.value ? +el.value : null; if (await update(id, {coeur_week: v})) toast(v ? `Coup de cœur de la semaine ${v}.` : "Coup de cœur retiré."); return; }
+  if (a === "save" || a === "accept") {
+    const e = edits(id);
+    if (e.texte.length < 3 || e.texte.length > CONFIG.maxChars) return toast(`Le mot doit faire entre 3 et ${CONFIG.maxChars} caractères.`);
+    if (!(await update(id, e))) return;
+    if (a === "save") return toast("Corrections enregistrées.");
+    el.disabled = true;
+    if (DEMO) { m.place = Math.max(0, ...rows.map(x => x.place || 0)) + 1; m.status = "approved"; }
+    else {
+      const r = await sb.rpc("accepter_mot", {mid: id});
+      if (r.error) { el.disabled = false; return toast("Erreur : " + r.error.message); }
+      m.place = r.data; m.status = "approved";
+    }
+    done[id] = true; tab = "approved"; render(); toast(`Publié à la place n° ${pad(m.place)}.`);
+    document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block: "start", behavior: "smooth"});
+    return;
+  }
+  if (a === "refuse") { if (await update(id, {status: "refused"})) { render(); toast("Refusé. Pensez à rembourser dans Stripe."); } return; }
+  if (a === "remove") { if (await update(id, {status: "refused"})) { render(); toast("Retiré du mur."); } return; }
+  if (a === "back") { if (await update(id, {status: m.place ? "approved" : "pending"})) { render(); toast(m.place ? "Remis sur le mur." : "Remis en attente."); } return; }
+  if (a === "delete") {
+    if (el.dataset.sure !== "1") { el.dataset.sure = "1"; el.textContent = "Confirmer la suppression"; return; }
+    if (!DEMO) { const r = await sb.from("messages").delete().eq("id", id); if (r.error) return toast("Erreur : " + r.error.message); }
+    rows = rows.filter(x => x.id !== id); render(); toast("Supprimé.");
+  }
+}
+
+function exportJson(){
+  const out = rows.filter(m => m.status === "approved").sort((a, b) => a.place - b.place)
+    .map(m => ({id: m.id, place: m.place, de: m.de, pour: m.pour, texte: m.texte, date: (m.approved_at || m.created_at || "").slice(0, 10), livre: m.livre, reseaux: m.reseaux}));
+  copy(JSON.stringify(out, null, 1), `${out.length} mots copiés : collez-les dans messages.json pour le générateur de vidéos.`);
+}
+
+async function load(){
+  if (DEMO) return;
+  const r = await sb.from("messages").select("*").order("created_at");
+  if (r.error) { toast("Erreur : " + r.error.message); return; }
+  rows = r.data || []; render();
+}
+async function start(session){
+  if (!session) { $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; return; }
+  const ok = await sb.rpc("is_admin");
+  if (ok.error || !ok.data) { $("login").hidden = false; $("lmsg").textContent = `Le compte ${session.user.email} n'est pas administrateur.`; return; }
+  $("who").textContent = session.user.email; $("login").hidden = true; $("app").hidden = false; $("tabs").hidden = false;
+  if (location.hash.startsWith("#access_token")) history.replaceState(null, "", location.pathname);
+  await load();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); return; }
+  const b = e.target.closest("button[data-a]"); if (b) act(b.dataset.a, b.dataset.id, b);
+});
+document.addEventListener("change", e => { const s = e.target.closest("select[data-a]"); if (s) act("coeur", s.dataset.id, s); });
+document.addEventListener("input", e => { if (e.target.matches("textarea[data-f]")) { const c = e.target.closest(".card").querySelector(".count"); const n = e.target.value.length; c.textContent = `${n} / ${CONFIG.maxChars}`; c.classList.toggle("over", n > CONFIG.maxChars); } });
+$("q").addEventListener("input", render);
+$("reload").addEventListener("click", () => load().then(() => toast("À jour.")));
+$("export").addEventListener("click", exportJson);
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); if (DEMO) return;
+  $("send").disabled = true; $("lmsg").textContent = "Envoi…";
+  const r = await sb.auth.signInWithOtp({email: $("email").value.trim(), options: {emailRedirectTo: CONFIG.siteUrl + "admin.html"}});
+  $("send").disabled = false; $("lmsg").textContent = r.error ? "Erreur : " + r.error.message : "Ouvrez l'email reçu et cliquez sur le lien.";
+});
+
+if (DEMO) {
+  $("demo").hidden = false; $("app").hidden = false; $("tabs").hidden = false; $("who").textContent = "démo";
+  const now = Date.now();
+  rows = [
+    {id: "k7m2p9qa", de: "Clara", pour: "Hugo", texte: "Je n'ai jamais su te le dire en face, alors je l'accroche ici : depuis le premier jour, c'est ta voix qui me rassure. Merci d'être resté.", email: "clara@exemple.be", prix: 4, livre: true, reseaux: true, status: "pending", created_at: new Date(now - 36e5).toISOString()},
+    {id: "t4wz8n3b", de: "Max", pour: "Lou", texte: "Sept ans, deux villes, un seul nous.", email: "max@exemple.fr", prix: 4, livre: true, reseaux: false, status: "pending", created_at: new Date(now - 18e5).toISOString()},
+    {id: "h2c6v5rd", de: "Inès", pour: "", texte: "À celui que je n'ai jamais osé appeler : j'y pense encore.", email: "ines@exemple.be", prix: 4, livre: false, reseaux: true, status: "pending", created_at: new Date(now - 6e5).toISOString()},
+    {id: "p8q3e7ys", de: "Marie", pour: "Antoine", texte: "Vingt-cinq ans et je choisis encore ta main chaque matin.", email: "marie@exemple.be", prix: 4, livre: true, reseaux: true, status: "approved", place: 1, coeur_week: null, created_at: new Date(now - 864e5).toISOString(), approved_at: new Date(now - 8e7).toISOString()}
+  ];
+  render();
+} else {
+  sb.auth.onAuthStateChange((ev, s) => start(s));
+}
+}
+</script>
+</body>
+</html>

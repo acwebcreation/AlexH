@@ -291,7 +291,7 @@ const linkOf = m => base() + "#m-" + m.id;
 const WEEK = 6048e5, T0 = new Date(CONFIG.launch).getTime();
 const sb = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
 const DEMO = !sb;
-let msgs = [], byId = new Map(), taken = 0, current = null, session = null;
+let reserved = 0, msgs = [], byId = new Map(), taken = 0, current = null, session = null;
 let lastAt = {}, scores = {}, myVotes = new Set(), coeurs = {}, weeksData = [], winners = new Map(), shownWeek = 1;
 
 const tierFor = place => CONFIG.tiers.find(t => place <= t.upTo) || CONFIG.tiers[CONFIG.tiers.length - 1];
@@ -306,7 +306,7 @@ function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "b
 
 /* ---------- compteurs ---------- */
 function renderStats(){
-  const next = taken + 1, t = tierFor(next), full = false;
+  const next = Math.max(taken, reserved) + 1, t = tierFor(next), full = false;
   const fin = CONFIG.tiers.filter(x => isFinite(x.upTo)), cap = fin.length ? fin[fin.length - 1].upTo : 1;
   $("taken").textContent = taken.toLocaleString("fr-BE");
   $("fill").style.width = Math.min(100, taken / cap * 100) + "%";
@@ -557,15 +557,22 @@ async function submit(e){
   if (banned.test(texte)) return fail("Pas de lien, d'email ni de numéro de téléphone dans le mot, s'il vous plaît.");
   if (!/^\S+@\S+\.\S+$/.test(email)) return fail("Indiquez un email valide pour recevoir votre lien et votre QR code.");
   if (!$("ok").checked) return fail("Merci d'accepter les règles du mur.");
-  const t = tierFor(taken + 1);
+  const t = tierFor(Math.max(taken, reserved) + 1);
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
-  if (!t.link || !CONFIG.web3formsKey) return fail(`Mode démo : le paiement n'est pas encore branché. Votre commande aurait la référence ${id}, au prix de ${t.price} €.`);
+  if (!t.link || (!sb && !CONFIG.web3formsKey)) return fail(`Mode démo : le paiement n'est pas encore branché. Votre commande aurait la référence ${id}, au prix de ${t.price} €.`);
   $("pay").disabled = true; $("pay").textContent = "Un instant…";
+  const de = $("de").value.trim(), pour = $("pour").value.trim(), livre = $("livre").checked, reseaux = $("reseaux").checked;
   try {
-    const r = await fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
-      body: JSON.stringify({access_key: CONFIG.web3formsKey, subject: `Mur des mots · ${id} · ${t.price} €`, from_name: "Mur des Mots", reference: id, prix: t.price + " €",
-        de: $("de").value.trim(), pour: $("pour").value.trim(), texte, email, livre: $("livre").checked ? "OUI — accepte le livre et le concours" : "NON — hors concours", reseaux: $("reseaux").checked ? "OUI — diffusion réseaux" : "NON — pas de réseaux"})});
-    if (!r.ok) throw new Error();
+    if (sb) {   // le mot part « en attente » dans la page admin
+      const ins = await sb.from("messages").insert({id, de, pour, texte, email, prix: t.price, livre, reseaux});
+      if (ins.error) throw new Error(ins.error.message);
+    }
+    if (CONFIG.web3formsKey) {   // facultatif : un email de prévenance pour toi
+      const r = await fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
+        body: JSON.stringify({access_key: CONFIG.web3formsKey, subject: `Mur des mots · ${id} · ${t.price} €`, from_name: "Mur des Mots", reference: id, prix: t.price + " €",
+          de, pour, texte, email, livre: livre ? "OUI — accepte le livre et le concours" : "NON — hors concours", reseaux: reseaux ? "OUI — diffusion réseaux" : "NON — pas de réseaux"})});
+      if (!r.ok && !sb) throw new Error();
+    }
     try { localStorage.removeItem("mdm-draft"); } catch(e) {}
     location.href = `${t.link}?client_reference_id=${id}&prefilled_email=${encodeURIComponent(email)}`;
   } catch(err) { fail("L'envoi a échoué. Vérifiez votre connexion et réessayez."); renderStats(); }
@@ -618,7 +625,18 @@ if (sb) sb.auth.onAuthStateChange(async (ev, s) => {
 });
 
 const getJson = (f, d) => fetch(f, {cache: "no-store"}).then(r => r.ok ? r.json() : d).catch(() => d);
-Promise.all([getJson("messages.json", []), getJson("coups-de-coeur.json", {})]).then(async ([m, c]) => {
+async function loadData(){
+  if (sb) {   // mots publiés depuis la base (page admin)
+    const [r, p] = await Promise.all([sb.from("messages_publics").select("*").order("place"), sb.rpc("places_reservees")]);
+    if (!r.error) {
+      const c = {}; (r.data || []).forEach(x => { if (x.coeur_week) (c[x.coeur_week] ||= []).push(x.id); });
+      reserved = p.error ? 0 : Number(p.data) || 0;
+      return [r.data || [], c];
+    }
+  }
+  return Promise.all([getJson("messages.json", []), getJson("coups-de-coeur.json", {})]);
+}
+loadData().then(async ([m, c]) => {
   msgs = Array.isArray(m) ? m.filter(x => x && x.id && x.texte) : [];
   // Les exemples (exemple: true) disparaissent tout seuls dès le 1er vrai mot publié ou à l'ouverture du concours
   if (msgs.some(x => !x.exemple) || Date.now() >= T0) msgs = msgs.filter(x => !x.exemple);
