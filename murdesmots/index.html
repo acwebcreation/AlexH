@@ -201,9 +201,9 @@ body.hasbar{padding-bottom:84px}
  </div>
  <div style="margin-top:32px;max-width:760px">
   <details><summary>Comment entrer dans le livre ?</summary><p>Deux façons d'entrer dans le livre. 1) Le podium de la semaine : chaque semaine (du lundi au dimanche), les 3 mots les plus votés cette semaine-là, avec au moins 3 votes, entrent directement dans le livre. S'il en manque, Alex Harper complète le podium avec ses coups de cœur. Un mot qualifié ne concourt plus aux podiums suivants. 2) Le top 100 général : le 14 février à minuit, les 100 mots qui ont reçu le plus de votes depuis le début entrent aussi dans le livre. Un mot présent dans les deux n'est compté qu'une fois : le livre réunit donc entre 100 et 130 mots. En cas d'égalité, le mot qui a atteint ce nombre de votes en premier passe devant.</p></details>
-  <details><summary>Et le classement général ?</summary><p>Il additionne tous les votes reçus depuis le début du concours, y compris par les mots déjà qualifiés par un podium. À la fermeture, le 14 février à minuit, les 100 premiers entrent dans le livre, les 3 premiers gagnent le livre imprimé, livré chez eux, et le n°1 reçoit son mot en chanson.</p></details>
+  <details><summary>Et le classement général ?</summary><p>Il additionne tous les votes reçus depuis le début du concours, y compris par les mots déjà qualifiés par un podium. À la fermeture, le 14 février à minuit, les 100 premiers entrent dans le livre, les 3 premiers reçoivent le livre imprimé, livré chez eux, et le n°1 reçoit son mot en chanson.</p></details>
   <details><summary>Comment voter ?</summary><p>Touchez le cœur sous un mot. La première fois, confirmez votre email avec le lien reçu : cela évite les votes en double. Vous pouvez soutenir autant de mots que vous voulez, chacun une fois par semaine (20 votes par jour maximum).</p></details>
-  <details><summary>Qu'est-ce qu'on gagne ?</summary><p id="faqPrize"></p></details>
+  <details><summary>Qu'est-ce qu'on reçoit ?</summary><p id="faqPrize"></p></details>
   <details><summary>Mon mot passera-t-il sur les réseaux ?</summary><p>Oui, si vous cochez la case prévue : chaque mot accepté est diffusé une fois dans la vidéo « Les mots du jour » sur YouTube, TikTok et Instagram, signé de votre pseudo, avec un appel à voter. Vous pouvez demander son retrait à tout moment.</p></details>
   <details><summary>Combien de temps mon mot reste-t-il en ligne ?</summary><p id="faqKeep"></p></details>
   <details><summary>Et si mon mot est refusé ?</summary><p>Vous êtes prévenu par email et remboursé intégralement. Vous pouvez aussi proposer une version corrigée.</p></details>
@@ -591,7 +591,7 @@ function route(){
 /* ---------- démarrage ---------- */
 $("faqKeep").textContent = `Au minimum jusqu'au ${CONFIG.keepUntil}, sans abonnement, puis aussi longtemps que le site existe. Votre lien et votre QR code restent les mêmes.`;
 $("prizeWeek").textContent = CONFIG.prizeWeek; $("prizePrint").textContent = CONFIG.prizePrint; $("prizeSong").textContent = CONFIG.prizeSong;
-$("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} ${CONFIG.prizeSong} Les gagnants sont contactés par email après la fermeture du mur.`;
+$("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} ${CONFIG.prizeSong} Les auteurs concernés sont contactés par email après la fermeture du mur.`;
 $("legal").textContent = CONFIG.seller + (CONFIG.contact ? " · " + CONFIG.contact : "");
 try { const d = JSON.parse(localStorage.getItem("mdm-draft") || "{}"); fields.forEach(f => { if (d[f]) $(f).value = d[f]; }); } catch(e) {}
 fields.forEach(f => $(f).addEventListener("input", preview));
