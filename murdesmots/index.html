@@ -57,7 +57,7 @@ a{color:inherit}
 .li small,.tag{font-size:13px;color:var(--soft)}
 .tag.coeur{color:var(--acc);font-weight:500}
 .empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--soft);text-align:center;background:var(--card)}
-.prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
 .prize{border-top:2px solid var(--acc);padding-top:10px;font-size:15px}.prize b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:22px}
 .heart{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Outfit,sans-serif;cursor:pointer;white-space:nowrap}
 .heart svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2}
@@ -111,7 +111,7 @@ body.hasbar{padding-bottom:84px}
 .find{display:flex;gap:8px;margin:16px 0 4px;max-width:520px}.find input{flex:1}
 .found{display:grid;gap:8px;margin-bottom:12px;max-width:760px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:20;display:none;max-width:90vw}
-@media(max-width:860px){.hero .wrap,.wgrid{grid-template-columns:minmax(0,1fr)}.post{position:static}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.podium,.prizes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero .wrap,.wgrid{grid-template-columns:minmax(0,1fr)}.post{position:static}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.podium{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.wall{grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:2px;padding:10px}.tier b{font-size:18px}.li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.cell.full:hover{transform:none}}
 </style>
@@ -151,6 +151,7 @@ body.hasbar{padding-bottom:84px}
   <div class="prize"><b>Top 100 général + podiums de la semaine</b>Votre mot entre dans le livre du Mur des Mots, et vous recevez le livre en PDF. Son titre ? C'est vous qui le choisirez en janvier.</div>
   <div class="prize"><b>Mot de la semaine</b><span id="prizeWeek"></span></div>
   <div class="prize"><b>Podium général</b><span id="prizePrint"></span></div>
+  <div class="prize"><b>Le grand gagnant</b><span id="prizeSong"></span></div>
  </div>
 </div></section>
 
@@ -200,7 +201,7 @@ body.hasbar{padding-bottom:84px}
  </div>
  <div style="margin-top:32px;max-width:760px">
   <details><summary>Comment entrer dans le livre ?</summary><p>Deux façons d'entrer dans le livre. 1) Le podium de la semaine : chaque semaine (du lundi au dimanche), les 3 mots les plus votés cette semaine-là, avec au moins 3 votes, entrent directement dans le livre. S'il en manque, Alex Harper complète le podium avec ses coups de cœur. Un mot qualifié ne concourt plus aux podiums suivants. 2) Le top 100 général : le 14 février à minuit, les 100 mots qui ont reçu le plus de votes depuis le début entrent aussi dans le livre. Un mot présent dans les deux n'est compté qu'une fois : le livre réunit donc entre 100 et 130 mots. En cas d'égalité, le mot qui a atteint ce nombre de votes en premier passe devant.</p></details>
-  <details><summary>Et le classement général ?</summary><p>Il additionne tous les votes reçus depuis le début du concours, y compris par les mots déjà qualifiés par un podium. À la fermeture, le 14 février à minuit, les 100 premiers entrent dans le livre et les 3 premiers gagnent le livre imprimé, livré chez eux.</p></details>
+  <details><summary>Et le classement général ?</summary><p>Il additionne tous les votes reçus depuis le début du concours, y compris par les mots déjà qualifiés par un podium. À la fermeture, le 14 février à minuit, les 100 premiers entrent dans le livre, les 3 premiers gagnent le livre imprimé, livré chez eux, et le n°1 reçoit son mot en chanson.</p></details>
   <details><summary>Comment voter ?</summary><p>Touchez le cœur sous un mot. La première fois, confirmez votre email avec le lien reçu : cela évite les votes en double. Vous pouvez soutenir autant de mots que vous voulez, chacun une fois par semaine (20 votes par jour maximum).</p></details>
   <details><summary>Qu'est-ce qu'on gagne ?</summary><p id="faqPrize"></p></details>
   <details><summary>Mon mot passera-t-il sur les réseaux ?</summary><p>Oui, si vous cochez la case prévue : chaque mot accepté est diffusé une fois dans la vidéo « Les mots du jour » sur YouTube, TikTok et Instagram, signé de votre pseudo, avec un appel à voter. Vous pouvez demander son retrait à tout moment.</p></details>
@@ -278,6 +279,7 @@ const CONFIG = {
   prizePdf: "Tous les auteurs publiés dans le livre le reçoivent en PDF.",
   prizeWeek: "Le n°1 de chaque semaine a sa page d'honneur dans le livre, passe dans la vidéo de la semaine et reçoit une place offerte sur le mur.",
   prizePrint: "Les 3 premiers du classement général reçoivent le livre broché, livré chez eux.",
+  prizeSong: "Le n°1 du classement général reçoit son mot en chanson : une chanson originale composée pour lui par Alex Harper.",
   seller: "Alex Harper — entreprise en personne physique, Belgique",
   contact: ""
 };
@@ -588,8 +590,8 @@ function route(){
 
 /* ---------- démarrage ---------- */
 $("faqKeep").textContent = `Au minimum jusqu'au ${CONFIG.keepUntil}, sans abonnement, puis aussi longtemps que le site existe. Votre lien et votre QR code restent les mêmes.`;
-$("prizeWeek").textContent = CONFIG.prizeWeek; $("prizePrint").textContent = CONFIG.prizePrint;
-$("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} Les gagnants sont contactés par email après la fermeture du mur.`;
+$("prizeWeek").textContent = CONFIG.prizeWeek; $("prizePrint").textContent = CONFIG.prizePrint; $("prizeSong").textContent = CONFIG.prizeSong;
+$("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} ${CONFIG.prizeSong} Les gagnants sont contactés par email après la fermeture du mur.`;
 $("legal").textContent = CONFIG.seller + (CONFIG.contact ? " · " + CONFIG.contact : "");
 try { const d = JSON.parse(localStorage.getItem("mdm-draft") || "{}"); fields.forEach(f => { if (d[f]) $(f).value = d[f]; }); } catch(e) {}
 fields.forEach(f => $(f).addEventListener("input", preview));
