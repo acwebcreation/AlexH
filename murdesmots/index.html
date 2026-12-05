@@ -78,6 +78,13 @@ a{color:inherit}
 .mcard .open{all:unset;cursor:pointer;display:grid;gap:10px}
 .meta{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .ex{font-size:12px;background:var(--blush);border-radius:99px;padding:2px 8px}
+.ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.ad{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:inherit}
+.ad:hover{border-color:var(--acc)}.ad svg{width:56px;height:56px}
+.ad b{font-family:"DM Serif Display",serif;font-weight:400;font-size:21px;display:block;line-height:1.15}
+.ad span{font-size:14px;color:var(--soft);display:block;margin-top:4px}.ad i{font-style:normal;font-weight:700;color:var(--acc);font-size:14px;display:block;margin-top:6px}
+.ad.free{border-style:dashed}
+.adlab{font-size:12px;color:var(--soft);margin:0 0 10px}
 /* écrire */
 .wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
 form{display:grid;gap:16px}
@@ -161,6 +168,12 @@ body.hasbar{padding-bottom:84px}
  <div class="wall" id="wall" aria-label="Le mur des cadenas"></div>
  <div class="legend"><span class="f">Place prise</span><span class="w">Mot entré dans le livre</span><span>Place libre</span><span class="x" id="exNote"></span></div>
  <div class="cards" id="recent"></div>
+</div></section>
+
+<section class="band" id="annonces" aria-label="Annonces" style="padding-top:0"><div class="wrap">
+ <p class="adlab">Annonces</p>
+ <div class="ads" id="ads"></div>
+ <p class="adlab" id="adnote" style="margin-top:10px"></p>
 </div></section>
 
 <section class="band sec topsec" id="ecrire"><div class="wrap wgrid">
@@ -276,6 +289,12 @@ const CONFIG = {
   supabaseUrl: "https://cieommswniwyfedlebav.supabase.co",
   supabaseKey: "sb_publishable_BrXCpRyp-COTX1M3czyDIg_M6N_FGhU",   // clé publique (jamais la clé secrète)
   pendingOffset: 0,
+  ads: [   // encarts publicitaires (remplace-les par ceux d'annonceurs plus tard)
+    { icon: "book", titre: "Les recueils d'Alex Harper", texte: "Des phrases courtes sur les mots qu'on ne dit pas.", bouton: "Voir sur Amazon",
+      lien: "https://www.amazon.fr/stores/Alex-Harper/author/B0HGG8LVZB?shoppingPortalEnabled=true&linkCode=sl2&tag=alexharper-21&linkId=1d0946f02e3f74601f52a2429202b837&ref_=as_li_ss_tl", affilie: true },
+    { icon: "disc", titre: "Album « Ce que je n'ai jamais dit »", texte: "15 chansons sur les mots qu'on garde pour soi. 9,90 € en MP3.", bouton: "Écouter et acheter", lien: "https://payhip.com/b/OJjd1" },
+    { icon: "free", titre: "Votre annonce ici", texte: "Fleuriste, chocolatier, bijoutier… cet espace est disponible jusqu'au 14 février.", bouton: "Nous contacter", lien: "mailto:contact@activityweb.be?subject=Annonce%20sur%20le%20Mur%20des%20Mots" }
+  ],
   examplesMax: 10,                 // exemples affichés tant qu'il y a moins de 10 vrais mots (1 exemple retiré par vrai mot)
   prizePdf: "Tous les auteurs publiés dans le livre le reçoivent en PDF.",
   prizeWeek: "Le n°1 de chaque semaine a sa page d'honneur dans le livre, passe dans la vidéo de la semaine et reçoit une place offerte sur le mur.",
@@ -591,7 +610,21 @@ function route(){
   if (h === "#merci") $("merci").style.display = "block";
 }
 
+/* ---------- annonces ---------- */
+const ICONS = {
+  book: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="8" width="34" height="42" rx="4" fill="#ff4d6d"/><rect x="10" y="8" width="7" height="42" rx="3" fill="#8f1234"/><path d="M23 20h15M23 27h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+  disc: '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#2a0d17"/><circle cx="28" cy="28" r="14" fill="none" stroke="#5a2a3a" stroke-width="2"/><circle cx="28" cy="28" r="7" fill="#ff4d6d"/><circle cx="28" cy="28" r="2" fill="#fff"/></svg>',
+  free: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="12" width="40" height="32" rx="8" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="6 5"/><path d="M28 20v16M20 28h16" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+function renderAds(){
+  const list = (CONFIG.ads || []).filter(a => a && a.titre && a.lien);
+  if (!list.length) { $("annonces").hidden = true; return; }
+  $("ads").innerHTML = list.map(a => `<a class="ad ${a.icon === "free" ? "free" : ""}" href="${esc(a.lien)}" ${/^https?:/.test(a.lien) ? 'target="_blank" rel="noopener sponsored"' : ""}>${ICONS[a.icon] || ICONS.free}<div><b>${esc(a.titre)}</b><span>${esc(a.texte || "")}</span>${a.bouton ? `<i>${esc(a.bouton)} →</i>` : ""}</div></a>`).join("");
+  $("adnote").textContent = list.some(a => a.affilie) ? "Lien Amazon affilié : en tant que Partenaire Amazon, l'auteur réalise un bénéfice sur les achats remplissant les conditions requises." : "";
+}
+
 /* ---------- démarrage ---------- */
+renderAds();
 $("faqKeep").textContent = `Au minimum jusqu'au ${CONFIG.keepUntil}, sans abonnement, puis aussi longtemps que le site existe. Votre lien et votre QR code restent les mêmes.`;
 $("prizeWeek").textContent = CONFIG.prizeWeek; $("prizePrint").textContent = CONFIG.prizePrint; $("prizeSong").textContent = CONFIG.prizeSong;
 $("faqPrize").textContent = `Le top ${CONFIG.generalBook} du classement général et les podiums de chaque semaine (entre 100 et 130 mots) sont publiés dans le livre du Mur des Mots, dont le titre sera choisi par vote en janvier. ${CONFIG.prizePdf} ${CONFIG.prizeWeek} ${CONFIG.prizePrint} ${CONFIG.prizeSong} Les auteurs concernés sont contactés par email après la fermeture du mur.`;
