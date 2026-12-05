@@ -651,21 +651,24 @@ $("dl").addEventListener("click", () => { if (!current) return; const a = docume
 window.addEventListener("hashchange", route);
 preview(); tick(); setInterval(tick, 30000);
 
-if (sb) sb.auth.onAuthStateChange(async (ev, s) => {
+// Ne jamais appeler Supabase directement dans ce rappel (blocage connu) : on diffère avec setTimeout
+if (sb) sb.auth.onAuthStateChange((ev, s) => {
   session = s;
-  if (s) {
+  if (!s) return;
+  setTimeout(async () => {
     if (location.hash.startsWith("#access_token")) history.replaceState(null, "", location.pathname + location.search);
     $("login").classList.remove("open");
-    await loadMine();
+    try { await loadMine(); } catch(e) {}
     let p = null; try { p = localStorage.getItem("mdm-pending-vote"); localStorage.removeItem("mdm-pending-vote"); } catch(e) {}
-    if (p) vote(p); else renderAll();
-  }
+    if (p) vote(p); else if (msgs.length || examples.length) renderAll();
+  }, 0);
 });
 
 const getJson = (f, d) => fetch(f, {cache: "no-store"}).then(r => r.ok ? r.json() : d).catch(() => d);
 async function loadData(){
-  if (sb) {   // mots publiés depuis la base (page admin)
-    const [r, p] = await Promise.all([sb.from("messages_publics").select("*").order("place"), sb.rpc("places_reservees")]);
+  if (sb) {   // mots publiés depuis la base (page admin) ; au-delà de 10 s sans réponse, on affiche quand même la page
+    const timeout = new Promise(res => setTimeout(() => res([{error: "délai dépassé"}, {error: "délai dépassé"}]), 10000));
+    const [r, p] = await Promise.race([Promise.all([sb.from("messages_publics").select("*").order("place"), sb.rpc("places_reservees")]), timeout]);
     if (!r.error) {
       const c = {}; (r.data || []).forEach(x => { if (x.coeur_week) (c[x.coeur_week] ||= []).push(x.id); });
       reserved = p.error ? 0 : Number(p.data) || 0;

@@ -73,6 +73,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
   <button class="btn main" id="send">Recevoir mon lien</button>
   <div id="lmsg" style="font-size:14px;color:var(--soft)"></div>
  </form>
+ <div id="wait" style="text-align:center;color:var(--soft);padding:40px">Chargement…</div>
  <div id="app" hidden>
   <div class="tools">
    <input id="q" type="search" placeholder="Chercher : texte, prénom, email, référence…" aria-label="Chercher">
@@ -328,6 +329,7 @@ async function load(){
   rows = r.data || []; render();
 }
 async function start(session){
+  $("wait").hidden = true;
   if (!session) { $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; return; }
   const ok = await sb.rpc("is_admin");
   if (ok.error || !ok.data) { $("login").hidden = false; $("lmsg").textContent = `Le compte ${session.user.email} n'est pas administrateur.`; return; }
@@ -353,7 +355,7 @@ $("login").addEventListener("submit", async e => {
 });
 
 if (DEMO) {
-  $("demo").hidden = false; $("app").hidden = false; $("tabs").hidden = false; $("who").textContent = "démo";
+  $("wait").hidden = true; $("demo").hidden = false; $("app").hidden = false; $("tabs").hidden = false; $("who").textContent = "démo";
   const now = Date.now();
   rows = [
     {id: "k7m2p9qa", de: "Clara", pour: "Hugo", texte: "Je n'ai jamais su te le dire en face, alors je l'accroche ici : depuis le premier jour, c'est ta voix qui me rassure. Merci d'être resté.", email: "clara@exemple.be", prix: 4, livre: true, reseaux: true, status: "pending", created_at: new Date(now - 36e5).toISOString()},
@@ -363,7 +365,8 @@ if (DEMO) {
   ];
   render();
 } else {
-  sb.auth.onAuthStateChange((ev, s) => start(s));
+  // Ne jamais appeler Supabase directement dans ce rappel (blocage connu) : on diffère avec setTimeout
+  sb.auth.onAuthStateChange((ev, s) => { setTimeout(() => start(s).catch(e => { $("login").hidden = false; $("lmsg").textContent = "Erreur : " + (e.message || e); }), 0); });
 }
 }
 </script>
