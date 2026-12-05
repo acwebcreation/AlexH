@@ -276,6 +276,7 @@ const CONFIG = {
   supabaseUrl: "https://cieommswniwyfedlebav.supabase.co",
   supabaseKey: "sb_publishable_BrXCpRyp-COTX1M3czyDIg_M6N_FGhU",   // clé publique (jamais la clé secrète)
   pendingOffset: 0,
+  examplesMax: 10,                 // exemples affichés tant qu'il y a moins de 10 vrais mots (1 exemple retiré par vrai mot)
   prizePdf: "Tous les auteurs publiés dans le livre le reçoivent en PDF.",
   prizeWeek: "Le n°1 de chaque semaine a sa page d'honneur dans le livre, passe dans la vidéo de la semaine et reçoit une place offerte sur le mur.",
   prizePrint: "Les 3 premiers du classement général reçoivent le livre broché, livré chez eux.",
@@ -293,7 +294,7 @@ const linkOf = m => base() + "#m-" + m.id;
 const WEEK = 6048e5, T0 = new Date(CONFIG.launch).getTime();
 const sb = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
 const DEMO = !sb;
-let reserved = 0, msgs = [], byId = new Map(), taken = 0, current = null, session = null;
+let examples = [], exById = new Map(), reserved = 0, msgs = [], byId = new Map(), taken = 0, current = null, session = null;
 let lastAt = {}, scores = {}, myVotes = new Set(), coeurs = {}, weeksData = [], winners = new Map(), shownWeek = 1;
 
 const tierFor = place => CONFIG.tiers.find(t => place <= t.upTo) || CONFIG.tiers[CONFIG.tiers.length - 1];
@@ -361,6 +362,7 @@ function computeWeeks(){
 }
 const inBook = id => winners.has(id) || (closed() && (genRank.get(id)?.rank || 1e9) <= CONFIG.generalBook);
 const voteBtn = m => {
+  if (m.exemple && !DEMO) return `<span class="tag">Exemple</span>`;
   if (!m.livre) return `<span class="tag">Hors concours</span>`;
   const on = myVotes.has(m.id), n = (scores[curWeek()] || {})[m.id] || 0;
   return `<button class="heart ${on ? "on" : ""}" data-vote="${esc(m.id)}" aria-pressed="${on}" ${voteOpen() ? "" : "disabled"} aria-label="${on ? "Vous avez voté" : "Voter pour ce mot"}, ${n} vote${n > 1 ? "s" : ""} cette semaine">${heartSvg}${n}</button>`;
@@ -417,6 +419,7 @@ function standing(m){
 }
 const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 function standingHtml(m){
+  if (m.exemple && !DEMO) return "<div>Ce mot est un <b>exemple</b> : il montre à quoi ressemble le mur. Il ne participe pas et laissera sa place aux vrais mots.</div>";
   if (!m.livre) return "Ce mot ne participe pas au concours.";
   const st = standing(m), out = [];
   if (winners.has(m.id)) out.push(`<b>Dans le livre</b> grâce au podium de la semaine ${winners.get(m.id)}.`);
@@ -454,9 +457,9 @@ function renderWall(){
     cells.push(m ? `<button class="cell full ${inBook(m.id) ? "win" : ""}" data-id="${esc(m.id)}" aria-label="Place ${i}, lire le mot"></button>` : `<span class="cell" aria-hidden="true"></span>`);
   }
   $("wall").innerHTML = cells.join("");
-  const recent = [...msgs].sort((a, b) => b.place - a.place).slice(0, 12);
+  const recent = [...msgs].sort((a, b) => b.place - a.place).slice(0, 12).concat(examples);
   $("recent").innerHTML = recent.map(m => `<div class="mcard"><button class="open" data-id="${esc(m.id)}"><q>${esc(m.texte)}</q></button><div class="meta"><span>${esc(who(m))} · n° ${pad(m.place)}</span>${voteBtn(m)}</div>${m.exemple ? '<span class="ex" style="align-self:flex-start">exemple fictif</span>' : ""}</div>`).join("");
-  $("exNote").textContent = msgs.some(m => m.exemple) ? "Les mots « exemple fictif » et leurs votes servent de démonstration." : "";
+  $("exNote").textContent = examples.length ? "Les mots marqués « exemple fictif » montrent à quoi ressemble le mur : ils laissent leur place aux vrais mots, un par un." : msgs.some(m => m.exemple) ? "Les mots « exemple fictif » et leurs votes servent de démonstration." : "";
 }
 function renderAll(){ computeWeeks(); renderStats(); renderTop(); renderWall(); renderMine(); if ($("q").value) search(); if (current) { $("mVote").innerHTML = voteBtn(current); $("mStand").innerHTML = standingHtml(current); } }
 
@@ -496,7 +499,7 @@ async function sendLink(e){
 
 /* ---------- message ---------- */
 function openMsg(id, push){
-  const m = byId.get(id); if (!m) return;
+  const m = byId.get(id) || exById.get(id); if (!m) return;
   current = m;
   $("mN").textContent = "Place n° " + pad(m.place);
   $("mD").textContent = fmtDate(m.date);
@@ -640,8 +643,13 @@ async function loadData(){
 }
 loadData().then(async ([m, c]) => {
   msgs = Array.isArray(m) ? m.filter(x => x && x.id && x.texte) : [];
-  // Les exemples (exemple: true) disparaissent tout seuls dès le 1er vrai mot publié ou à l'ouverture du concours
-  if (msgs.some(x => !x.exemple) || Date.now() >= T0) msgs = msgs.filter(x => !x.exemple);
+  // Exemples : affichés (hors mur, hors classement, sans vote) tant qu'il y a moins de 10 vrais mots ; 1 exemple retiré par vrai mot
+  if (!DEMO) {
+    const exAll = (await getJson("messages.json", [])).filter(x => x && x.exemple && x.id && x.texte);
+    msgs = msgs.filter(x => !x.exemple);
+    examples = exAll.slice(0, Math.max(0, CONFIG.examplesMax - msgs.length));
+    exById = new Map(examples.map(x => [x.id, x]));
+  }
   byId = new Map(msgs.map(x => [x.id, x])); coeurs = c && typeof c === "object" ? c : {};
   taken = Math.max(msgs.reduce((a, x) => Math.max(a, x.place || 0), 0), msgs.length) + CONFIG.pendingOffset;
   if (DEMO) { const s = {}; msgs.forEach((x, i) => { const v = (x.place * 37) % 23 - 6; if (v > 0) s[x.id] = v; }); scores = {[curWeek()]: s}; }
