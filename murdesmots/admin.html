@@ -44,6 +44,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .count{font-size:13px;color:var(--soft);text-align:right;margin-top:-6px}.count.over{color:#b3123b;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .done{background:var(--blush);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:15px}
+.vid{width:100%;max-width:300px;justify-self:center;border-radius:14px;background:#000}
+.done textarea{font:14px/1.45 Outfit,sans-serif;min-height:150px}
 .done pre{white-space:pre-wrap;font:14px/1.45 Outfit,sans-serif;margin:0;background:var(--card);border-radius:10px;padding:10px;border:1px solid var(--line)}
 .empty{padding:40px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:18px;background:var(--card)}
 .login{max-width:440px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:14px}
@@ -98,7 +100,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const sb = CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
 const DEMO = !sb;
 const pad = n => String(n).padStart(4, "0");
-let rows = [], tab = "pending", done = {};
+let rows = [], tab = "pending", done = {}, vids = {};
 function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3000); }
 const fmt = d => { try { return new Date(d).toLocaleString("fr-BE", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); } catch(e) { return ""; } };
 const curWeek = () => Math.min(CONFIG.weeks, Math.max(1, Math.floor((Date.now() - new Date(CONFIG.launch)) / 6048e5) + 1));
@@ -130,12 +132,133 @@ function card(m){
   if (m.status === "approved") {
     const w = curWeek(), opts = ['<option value="">Pas de coup de cœur</option>'].concat(Array.from({length: CONFIG.weeks}, (_, i) => `<option value="${i + 1}" ${m.coeur_week === i + 1 ? "selected" : ""}>Coup de cœur semaine ${i + 1}${i + 1 === w ? " (en cours)" : ""}</option>`)).join("");
     acts = `<button class="btn" data-a="save" data-id="${esc(m.id)}">Enregistrer les corrections</button><select data-a="coeur" data-id="${esc(m.id)}" aria-label="Coup de cœur" style="width:auto;flex:1 1 220px">${opts}</select>
-      <button class="btn" data-a="links" data-id="${esc(m.id)}">Lien et email client</button><a class="btn" href="${esc(CONFIG.siteUrl)}#m-${esc(m.id)}" target="_blank" rel="noopener">Voir sur le mur</a><button class="btn no" data-a="remove" data-id="${esc(m.id)}">Retirer du mur</button>`;
+      <button class="btn" data-a="links" data-id="${esc(m.id)}">Lien et email client</button>${m.reseaux ? `<button class="btn main" data-a="video" data-id="${esc(m.id)}">Vidéo TikTok / YouTube</button>` : `<span class="tag off">Pas d'accord pour les réseaux</span>`}<a class="btn" href="${esc(CONFIG.siteUrl)}#m-${esc(m.id)}" target="_blank" rel="noopener">Voir sur le mur</a><button class="btn no" data-a="remove" data-id="${esc(m.id)}">Retirer du mur</button>`;
   }
   if (m.status === "refused") acts = `<button class="btn" data-a="back" data-id="${esc(m.id)}">Remettre en attente</button><button class="btn no" data-a="delete" data-id="${esc(m.id)}">Supprimer définitivement</button>`;
   const d = done[m.id] ? `<div class="done"><b>Publié à la place n° ${pad(m.place)}.</b> Envoyez ce message au client :<pre>${esc(mailText(m))}</pre>
-    <div class="acts"><button class="btn main" data-a="copymail" data-id="${esc(m.id)}">Copier le message</button><a class="btn" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Votre mot est sur le Mur des Mots d'amour")}&body=${encodeURIComponent(mailText(m))}">Ouvrir dans ma messagerie</a></div></div>` : "";
-  return `<article class="card" data-card="${esc(m.id)}">${head}${email}${form}<div class="acts">${acts}</div>${d}</article>`;
+    <div class="acts"><button class="btn main" data-a="copymail" data-id="${esc(m.id)}">Copier le message</button><a class="btn" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Votre mot est sur le Mur des Mots d'amour")}&body=${encodeURIComponent(mailText(m))}">Ouvrir dans ma messagerie</a>${m.reseaux && !vids[m.id] ? `<button class="btn" data-a="video" data-id="${esc(m.id)}">Créer la vidéo réseaux</button>` : ""}</div></div>` : "";
+  return `<article class="card" data-card="${esc(m.id)}">${head}${email}${form}<div class="acts">${acts}</div>${d}${vidPanel(m)}</article>`;
+}
+
+
+/* ---------- Vidéo réseaux (fabriquée dans le navigateur) ---------- */
+const VW = 1080, VH = 1920;
+const whoTxt = m => [m.de ? "De " + m.de : "Anonyme", m.pour ? "pour " + m.pour : ""].filter(Boolean).join(" ");
+function vidTitle(m){
+  let t = m.texte.replace(/\s+/g, " ").trim(); if (t.length > 48) t = t.slice(0, 48).replace(/\s+\S*$/, "") + "…";
+  return `Un nouveau mot d'amour sur le mur ❤️ « ${t} »`;
+}
+function vidDesc(m){
+  return `« ${m.texte} »
+— ${whoTxt(m)}
+
+Ce mot vient d'être accroché sur le Mur des Mots d'amour, à la place n° ${pad(m.place)}.
+Tu l'aimes ? Vote pour lui, c'est gratuit : ${CONFIG.siteUrl}#m-${m.id}
+
+Toi aussi, accroche le mot que tu n'as jamais osé dire (dès 4 €, jusqu'au 14 février) : ${CONFIG.siteUrl}
+
+#motdamour #declarationdamour #saintvalentin #cadenasdamour #shorts`;
+}
+function vidPanel(m){
+  const v = vids[m.id]; if (!v) return "";
+  if (v.state === "making") return `<div class="done vidp"><b>Vidéo en cours de fabrication… ${v.pct || 0} %</b><span>Laissez cet onglet ouvert et visible jusqu'à la fin (environ ${Math.round(v.dur)} secondes).</span></div>`;
+  if (v.state === "error") return `<div class="done"><b>La vidéo n'a pas pu être créée.</b><span>${esc(v.msg)} Essayez avec Chrome ou Edge à jour sur ordinateur.</span></div>`;
+  return `<div class="done"><b>Vidéo prête</b>
+    <video class="vid" src="${v.url}" controls playsinline></video>
+    <div class="acts"><a class="btn main" href="${v.url}" download="mur-des-mots-place-${pad(m.place)}.${v.ext}">Télécharger la vidéo (${v.ext.toUpperCase()})</a><button class="btn" data-a="video" data-id="${esc(m.id)}">Refaire</button></div>
+    <label>Titre (YouTube / TikTok) <input readonly value="${esc(vidTitle(m))}"></label><button class="btn" data-a="copytitle" data-id="${esc(m.id)}">Copier le titre</button>
+    <label>Description <textarea readonly>${esc(vidDesc(m))}</textarea></label><button class="btn" data-a="copydesc" data-id="${esc(m.id)}">Copier la description</button>
+    ${v.ext === "webm" ? `<span style="font-size:13px">Format WebM : accepté par YouTube. Si TikTok le refuse, utilisez Chrome à jour (export MP4) ou convertissez-le.</span>` : ""}</div>`;
+}
+let BG = null;
+const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+const win = (t, a, b, f = .4) => t < a || t > b ? 0 : Math.min(ease((t - a) / f), ease((b - t) / f));
+function rrect(x, X, Y, w, h, r){ x.beginPath(); x.roundRect(X, Y, w, h, r); }
+function lockIcon(x, X, Y, s, fill, line){ x.strokeStyle = line; x.lineWidth = Math.max(2, s * .1); x.beginPath(); x.arc(X + s / 2, Y + s * .42, s * .3, Math.PI, 0); x.stroke(); x.fillStyle = fill; rrect(x, X, Y + s * .42, s, s * .78, s * .18); x.fill(); }
+function heartShape(x, cx, cy, s, col){ x.fillStyle = col; x.beginPath(); for (let k = 0; k <= 60; k++) { const a = k / 60 * 2 * Math.PI, px = cx + 16 * Math.sin(a) ** 3 * s / 32, py = cy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s / 32; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.fill(); }
+function background(){
+  if (BG) return BG;
+  const c = document.createElement("canvas"); c.width = VW; c.height = VH; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, "#8f1234"); g.addColorStop(1, "#46061a"); x.fillStyle = g; x.fillRect(0, 0, VW, VH);
+  const r = x.createRadialGradient(540, 120, 40, 540, 120, 760); r.addColorStop(0, "rgba(255,77,109,.5)"); r.addColorStop(1, "rgba(255,77,109,0)"); x.fillStyle = r; x.fillRect(0, 0, VW, VH);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; const cell = VW / 14;
+  for (let row = 0; row < VH / cell; row++) for (let c2 = 0; c2 < 14; c2++) {
+    const px = c2 * cell + cell * .2, py = row * cell + cell * .05, s = cell * .6;
+    if (rnd() < .25) lockIcon(x, px, py, s, "rgba(255,77,109,.5)", "rgba(255,214,224,.5)");
+    else { x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2; rrect(x, px, py + s * .42, s, s * .78, s * .18); x.stroke(); }
+  }
+  x.fillStyle = "rgba(60,4,22,.55)"; x.fillRect(0, 0, VW, VH);
+  return BG = c;
+}
+function wrapLines(x, t, maxw){ const out = []; let l = ""; for (const w of t.split(/\s+/)) { const tt = l ? l + " " + w : w; if (x.measureText(tt).width > maxw && l) { out.push(l); l = w; } else l = tt; } if (l) out.push(l); return out; }
+function centerText(x, t, font, y, col, a){ if (a <= 0) return; x.globalAlpha = a; x.font = font; x.fillStyle = col; x.textAlign = "center"; x.fillText(t, VW / 2, y); x.globalAlpha = 1; x.textAlign = "left"; }
+const readTime = m => 4.2 + m.texte.length / 45;
+function drawFrame(x, m, t, D){
+  x.drawImage(background(), 0, 0);
+  const I = 2.6, R = I + readTime(m);
+  // intro
+  const ai = win(t, 0, I);
+  centerText(x, "Un nouveau cadenas", '100px "DM Serif Display"', 820, "#fff", ai);
+  centerText(x, "vient d'être accroché", 'italic 92px "DM Serif Display"', 940, "#ffb3c1", ai);
+  centerText(x, "Le Mur des Mots d'amour", '46px Outfit', 1060, "#ffe4ea", ai);
+  // carte
+  const a = win(t, I, R);
+  if (a > 0) {
+    const n = m.texte.length, fs = n > 170 ? 50 : n > 110 ? 58 : 68, lh = Math.round(fs * 1.24);
+    x.font = `${fs}px "DM Serif Display"`; const lines = wrapLines(x, "« " + m.texte + " »", 770);
+    const w = 920, h = lines.length * lh + 250, x0 = (VW - w) / 2, y0 = 940 - h / 2;
+    x.globalAlpha = a;
+    centerText(x, `Place n° ${pad(m.place)}`, '700 46px Outfit', 300, "#ffb3c1", a); x.globalAlpha = a;
+    x.save(); x.shadowColor = "rgba(25,0,8,.55)"; x.shadowBlur = 50; x.shadowOffsetY = 24; x.fillStyle = "#fff"; rrect(x, x0, y0, w, h, 44); x.fill(); x.restore();
+    lockIcon(x, x0 + 70, y0 + 46, 56, "#ff4d6d", "#8f1234");
+    x.font = "34px Outfit"; x.fillStyle = "#a05a6e"; x.fillText("Le Mur des Mots d'amour", x0 + 150, y0 + 96);
+    let left = Math.floor(lines.join("").length * Math.min(1, Math.max(0, (t - I - .3) / (1.2 + n / 90)))), y = y0 + 150 + fs;
+    x.font = `${fs}px "DM Serif Display"`; x.fillStyle = "#2a0d17";
+    for (const l of lines) { x.fillText(l.slice(0, Math.max(0, left)), x0 + 70, y); left -= l.length; y += lh; }
+    if (t > I + .3 + 1.2 + n / 90) { x.font = "40px Outfit"; x.fillStyle = "#8c465a"; x.fillText(whoTxt(m), x0 + 70, y + 10); }
+    const ap = win(t, I + 2, R); if (ap > 0) {
+      x.globalAlpha = ap; x.font = "700 44px Outfit"; const label = `Vote pour lui · place n° ${pad(m.place)}`, tw = x.measureText(label).width;
+      x.fillStyle = "#ff4d6d"; rrect(x, VW / 2 - tw / 2 - 44, 1580 - 42, tw + 88, 84, 42); x.fill(); x.fillStyle = "#fff"; x.fillText(label, VW / 2 - tw / 2, 1595);
+    }
+    x.globalAlpha = 1;
+  }
+  // fin
+  if (t > R) {
+    const e = ease((t - R) / .5);
+    for (let i = 0; i < 5; i++) { x.globalAlpha = e; heartShape(x, VW / 2 + (i - 2) * 80, 640 - Math.abs(i - 2) * 16, 46 + 12 * (i === 2), "#ff4d6d"); }
+    centerText(x, "Ce mot te touche ?", '100px "DM Serif Display"', 840, "#fff", e);
+    centerText(x, "Vote pour lui, c'est gratuit.", 'italic 80px "DM Serif Display"', 960, "#ffb3c1", e);
+    centerText(x, CONFIG.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""), '700 52px Outfit', 1110, "#fff", ease((t - R - .3) / .5));
+    centerText(x, "Lien en bio · le mur ferme le 14 février", '44px Outfit', 1200, "#ffe4ea", ease((t - R - .5) / .5));
+    x.globalAlpha = 1;
+  }
+}
+async function startVideo(m){
+  if (vids[m.id]?.state === "making") return;
+  const D = 2.6 + readTime(m) + 3.4;
+  vids[m.id] = {state: "making", pct: 0, dur: D}; render();
+  try {
+    await Promise.all(['68px "DM Serif Display"', 'italic 80px "DM Serif Display"', '46px Outfit', '700 46px Outfit'].map(f => document.fonts.load(f)));
+    const c = document.createElement("canvas"); c.width = VW; c.height = VH; const x = c.getContext("2d");
+    if (!x.roundRect) throw new Error("Navigateur trop ancien.");
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    const mime = window.MediaRecorder && types.find(tp => MediaRecorder.isTypeSupported(tp));
+    if (!mime) throw new Error("L'enregistrement vidéo n'est pas disponible dans ce navigateur.");
+    drawFrame(x, m, 0, D);
+    const rec = new MediaRecorder(c.captureStream(30), {mimeType: mime, videoBitsPerSecond: 8e6}), chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => rec.onstop = r);
+    rec.start(250); const t0 = performance.now(); let lastPct = -1;
+    await new Promise(res => { const tick = () => { const t = (performance.now() - t0) / 1000; drawFrame(x, m, Math.min(t, D), D);
+      const pct = Math.min(100, Math.round(t / D * 100)); if (pct !== lastPct && pct % 5 === 0) { lastPct = pct; vids[m.id].pct = pct; const el = document.querySelector(`[data-card="${CSS.escape(m.id)}"] .vidp b`); if (el && vids[m.id].state === "making") el.textContent = `Vidéo en cours de fabrication… ${pct} %`; }
+      if (t < D) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
+    rec.stop(); await stopped;
+    const blob = new Blob(chunks, {type: mime.split(";")[0]});
+    if (vids[m.id]?.url) URL.revokeObjectURL(vids[m.id].url);
+    vids[m.id] = {state: "ready", url: URL.createObjectURL(blob), ext: mime.includes("mp4") ? "mp4" : "webm"};
+    toast("Vidéo prête !");
+  } catch (e) { vids[m.id] = {state: "error", msg: e.message || ""}; }
+  render();
 }
 
 function render(){
@@ -162,6 +285,9 @@ async function act(a, id, el){
   if (a === "mail") return copy(m.email, "Email copié.");
   if (a === "copymail") return copy(mailText(m), "Message copié.");
   if (a === "links") { done[id] = !done[id]; return render(); }
+  if (a === "video") return startVideo(m);
+  if (a === "copytitle") return copy(vidTitle(m), "Titre copié.");
+  if (a === "copydesc") return copy(vidDesc(m), "Description copiée.");
   if (a === "coeur") { const v = el.value ? +el.value : null; if (await update(id, {coeur_week: v})) toast(v ? `Coup de cœur de la semaine ${v}.` : "Coup de cœur retiré."); return; }
   if (a === "save" || a === "accept") {
     const e = edits(id);
